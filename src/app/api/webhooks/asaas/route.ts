@@ -19,6 +19,7 @@ const eventSchema = z.object({
       subscription: z.string().nullish(),
       dueDate: z.string().optional(),
       invoiceUrl: z.string().nullish(),
+      value: z.number().optional(),
     })
     .passthrough()
     .nullish(),
@@ -70,13 +71,15 @@ export async function POST(req: Request) {
     return json({ ok: true, ignored: true });
   }
 
+  let underpaid = false;
   try {
-    await applyToSubscription(row, ev);
+    underpaid = Boolean((await applyToSubscription(row, ev)).underpaid);
   } catch (e) {
     // Falha transitória (banco): o Asaas tenta de novo; o evento fica registrado sem processed_at.
     await admin.from("billing_events").update({ error: e instanceof Error ? e.message : String(e) }).eq("event_id", ev.id);
     return json({ error: "apply_failed" }, 500);
   }
-  await finish(null);
-  return json({ ok: true });
+  // Valor abaixo do preço do plano: registrado para conferência manual, plano não liberado.
+  await finish(underpaid ? "ignorado: valor pago abaixo do preço do plano" : null);
+  return json({ ok: true, ...(underpaid ? { underpaid: true } : {}) });
 }

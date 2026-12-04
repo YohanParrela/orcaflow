@@ -108,6 +108,9 @@ export async function startSubscription(_prev: ActionResult<{ invoiceUrl: string
         organization_id: ctx.org.id,
         plan_id: planId,
         status: paidUntil ? "active" : "pending",
+        price_cents: plan.price_cents,
+        // reassinatura dentro do período pago: continua valendo o plano que foi pago
+        paid_plan_id: paidUntil ? (existing?.paid_plan_id ?? null) : null,
         asaas_customer_id: customerId,
         asaas_subscription_id: sub.id,
         current_period_end: paidUntil,
@@ -144,6 +147,8 @@ export async function changePlan(planId: string): Promise<ActionResult> {
   const admin = createAdminClient();
   const { data: sub } = await admin.from("subscriptions").select("*").eq("organization_id", ctx.org.id).maybeSingle();
   if (!sub?.asaas_subscription_id || sub.status === "canceled") return fail("Não há assinatura ativa para trocar.");
+  // Em atraso, trocar para um plano mais caro daria os recursos dele sem pagamento.
+  if (sub.status === "past_due") return fail("Pague a fatura em aberto antes de trocar de plano.");
   if (sub.plan_id === parsed.data) return fail("Este já é o seu plano.");
 
   try {
@@ -157,8 +162,11 @@ export async function changePlan(planId: string): Promise<ActionResult> {
       }
     }
     await asaas.updateSubscription(sub.asaas_subscription_id, { value: reais(plan.price_cents), description: describePlan(plan.name) });
-    await admin.from("subscriptions").update({ plan_id: parsed.data }).eq("id", sub.id);
-    if (sub.status === "active" || sub.status === "past_due") {
+    // paid_plan_id não muda: se a renovação for cancelada antes de pagar o plano novo,
+    // a empresa volta ao plano que pagou (ver state.ts, SUBSCRIPTION_DELETED).
+    const { error: subErr } = await admin.from("subscriptions").update({ plan_id: parsed.data, price_cents: plan.price_cents }).eq("id", sub.id);
+    if (subErr) return fail("Não foi possível registrar a troca. Tente de novo.");
+    if (sub.status === "active") {
       await admin.from("organizations").update({ plan_id: parsed.data }).eq("id", ctx.org.id);
     }
     revalidatePath("/app", "layout");

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { addDays, addMonths, applyEvent, type SubState } from "@/modules/billing/state";
 
-const pending: SubState = { status: "pending", planId: "pro", currentPeriodEnd: null, graceUntil: null };
-const active: SubState = { status: "active", planId: "pro", currentPeriodEnd: "2027-01-04", graceUntil: null };
+const pending: SubState = { status: "pending", planId: "pro", priceCents: 4900, paidPlanId: null, currentPeriodEnd: null, graceUntil: null };
+const active: SubState = { status: "active", planId: "pro", priceCents: 4900, paidPlanId: "pro", currentPeriodEnd: "2027-01-04", graceUntil: null };
 const pay = (event: string, dueDate = "2026-12-04", extra: Record<string, unknown> = {}) => ({
   id: `evt_${event}`,
   event,
-  payment: { id: "pay_1", subscription: "sub_1", dueDate, invoiceUrl: "https://asaas/i/1", ...extra },
+  payment: { id: "pay_1", subscription: "sub_1", dueDate, invoiceUrl: "https://asaas/i/1", value: 49, ...extra },
 });
 
 describe("datas", () => {
@@ -44,6 +44,29 @@ describe("pagamento", () => {
     const t = applyEvent(late, pay("PAYMENT_RECEIVED", "2027-01-04"), "2027-01-08");
     expect(t.state).toMatchObject({ status: "active", graceUntil: null, currentPeriodEnd: "2027-02-04" });
     expect(t.effectivePlan).toBe("pro");
+  });
+
+  it("valor pago abaixo do preço do plano não libera nada", () => {
+    const business: SubState = { ...pending, planId: "business", priceCents: 12900 };
+    const t = applyEvent(business, pay("PAYMENT_RECEIVED", "2026-12-04", { value: 49 }), "2026-12-04");
+    expect(t.underpaid).toBe(true);
+    expect(t.state).toBe(business);
+    expect(t.effectivePlan).toBeNull();
+    expect(t.notify).toBeNull();
+  });
+
+  it("pagamento sem valor informado não libera nada", () => {
+    const t = applyEvent(pending, pay("PAYMENT_RECEIVED", "2026-12-04", { value: undefined }), "2026-12-04");
+    expect(t.underpaid).toBe(true);
+    expect(t.effectivePlan).toBeNull();
+  });
+
+  it("pagamento que cobre o preço grava o plano pago", () => {
+    const business: SubState = { ...active, planId: "business", priceCents: 12900 };
+    const t = applyEvent(business, pay("PAYMENT_RECEIVED", "2027-01-04", { value: 129 }), "2027-01-04");
+    expect(t.state.paidPlanId).toBe("business");
+    expect(t.effectivePlan).toBe("business");
+    expect(t.notify).toBe("billing_paid");
   });
 
   it("PAYMENT_CREATED só guarda o link da fatura", () => {
@@ -96,14 +119,21 @@ describe("estorno e cancelamento", () => {
 
   it("Pro pago até o fim do mês, nova assinatura Business cancelada antes de pagar: continua no Pro", () => {
     // reassinatura durante período pago: grava 'active' com o período do Pro; o plano da empresa segue Pro
-    const upgrade: SubState = { status: "active", planId: "business", currentPeriodEnd: "2027-01-04", graceUntil: null };
+    const upgrade: SubState = { status: "active", planId: "business", priceCents: 12900, paidPlanId: "pro", currentPeriodEnd: "2027-01-04", graceUntil: null };
     const t = applyEvent(upgrade, { id: "evt_b", event: "SUBSCRIPTION_DELETED", subscription: { id: "sub_2" } }, "2026-12-20");
-    expect(t.effectivePlan).toBeNull();
+    expect(t.effectivePlan).toBe("pro");
   });
 
   it("cancelamento em atraso rebaixa na hora", () => {
     const ev = { id: "evt_y", event: "SUBSCRIPTION_DELETED", subscription: { id: "sub_1" } };
     expect(applyEvent({ ...active, status: "past_due", graceUntil: "2027-01-11" }, ev, "2027-01-06").effectivePlan).toBe("free");
+  });
+
+  it("trocar Pro → Business e cancelar em seguida volta ao Pro pago (não fica no Business)", () => {
+    const trocou: SubState = { ...active, planId: "business", priceCents: 12900 };
+    const t = applyEvent(trocou, { id: "evt_c", event: "SUBSCRIPTION_DELETED", subscription: { id: "sub_1" } }, "2026-12-05");
+    expect(t.state.status).toBe("canceled");
+    expect(t.effectivePlan).toBe("pro");
   });
 
   it("eventos desconhecidos não mudam nada", () => {

@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fail, type ActionResult } from "@/lib/errors";
 import { getMembership, requireUser } from "@/modules/auth/session";
+import { asaas, asaasConfigured, AsaasError } from "@/modules/billing/asaas";
 
 export async function updateProfile(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   await requireUser();
@@ -33,6 +34,20 @@ export async function deleteAccount(_prev: ActionResult | null, formData: FormDa
 
   if (ctx) {
     if (ctx.role !== "owner") return fail("Somente o dono pode excluir a conta da empresa.");
+    // A assinatura no Asaas não some junto com a empresa: sem cancelar, o Asaas
+    // continuaria gerando faturas para quem já saiu do OrçaFlow.
+    const { data: sub } = await admin.from("subscriptions").select("asaas_subscription_id, status").eq("organization_id", ctx.org.id).maybeSingle();
+    if (sub?.asaas_subscription_id && sub.status !== "canceled") {
+      if (!asaasConfigured()) return fail("Não foi possível cancelar a assinatura agora. Fale com o suporte antes de excluir a conta.");
+      try {
+        await asaas.deleteSubscription(sub.asaas_subscription_id);
+      } catch (e) {
+        // 404: a assinatura já não existe no Asaas
+        if (!(e instanceof AsaasError && e.status === 404)) {
+          return fail("Não foi possível cancelar a assinatura no sistema de pagamento. Nada foi excluído; tente de novo em instantes.");
+        }
+      }
+    }
     const { data: files } = await admin.storage.from("logos").list(ctx.org.id);
     if (files?.length) await admin.storage.from("logos").remove(files.map((f) => `${ctx.org.id}/${f.name}`));
     const { error } = await admin.from("organizations").delete().eq("id", ctx.org.id);

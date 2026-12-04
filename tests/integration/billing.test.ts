@@ -22,7 +22,7 @@ function hook(body: unknown, token: string | null = TOKEN) {
 const paymentEvent = (event: string, dueDate: string, id = `evt_${randomUUID()}`) => ({
   id,
   event,
-  payment: { id: "pay_1", subscription: asaasSub, dueDate, invoiceUrl: "https://sandbox.asaas.com/i/pay_1", status: "PENDING" },
+  payment: { id: "pay_1", subscription: asaasSub, dueDate, invoiceUrl: "https://sandbox.asaas.com/i/pay_1", status: "PENDING", value: 49 },
 });
 
 const org = async () => (await admin.from("organizations").select("plan_id").eq("id", a.orgId).single()).data!;
@@ -36,7 +36,7 @@ beforeAll(async () => {
   b = await createUserWithOrg("Outra Empresa");
   const { data, error } = await admin
     .from("subscriptions")
-    .insert({ organization_id: a.orgId, plan_id: "pro", status: "pending", asaas_customer_id: "cus_test", asaas_subscription_id: asaasSub, billing_document: "11144477735" })
+    .insert({ organization_id: a.orgId, plan_id: "pro", price_cents: 4900, status: "pending", asaas_customer_id: "cus_test", asaas_subscription_id: asaasSub, billing_document: "11144477735" })
     .select("id")
     .single();
   if (error) throw error;
@@ -88,6 +88,39 @@ describe("webhook do Asaas", () => {
   it("JSON inválido é recusado", async () => {
     const res = await POST(new Request("http://localhost/api/webhooks/asaas", { method: "POST", headers: { "asaas-access-token": TOKEN }, body: "{" }));
     expect(res.status).toBe(400);
+  });
+});
+
+describe("valor pago", () => {
+  it("pagamento abaixo do preço do plano não libera o plano e fica registrado", async () => {
+    const c = await createUserWithOrg("Empresa Business Barata");
+    const cSub = `sub_${randomUUID().slice(0, 8)}`;
+    const { error } = await admin.from("subscriptions").insert({
+      organization_id: c.orgId, plan_id: "business", price_cents: 12900, status: "pending", asaas_customer_id: "cus_c", asaas_subscription_id: cSub,
+    });
+    if (error) throw error;
+    const id = `evt_${randomUUID()}`;
+    const res = await hook({ id, event: "PAYMENT_RECEIVED", payment: { id: "pay_c", subscription: cSub, dueDate: "2026-12-04", value: 49 } });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ underpaid: true });
+    expect((await admin.from("organizations").select("plan_id").eq("id", c.orgId).single()).data!.plan_id).toBe("free");
+    const ev = (await admin.from("billing_events").select("processed_at, error").eq("event_id", id).single()).data!;
+    expect(ev.processed_at).not.toBeNull();
+    expect(ev.error).toContain("abaixo do preço");
+  });
+
+  it("trocar para o Business e cancelar volta ao plano pago (Pro)", async () => {
+    const c = await createUserWithOrg("Empresa Troca e Cancela");
+    const cSub = `sub_${randomUUID().slice(0, 8)}`;
+    // depois de pagar o Pro e trocar para o Business (o que changePlan grava)
+    await admin.from("organizations").update({ plan_id: "business" }).eq("id", c.orgId);
+    const { error } = await admin.from("subscriptions").insert({
+      organization_id: c.orgId, plan_id: "business", price_cents: 12900, paid_plan_id: "pro", status: "active",
+      current_period_end: "2099-01-01", asaas_customer_id: "cus_c", asaas_subscription_id: cSub,
+    });
+    if (error) throw error;
+    await hook({ id: `evt_${randomUUID()}`, event: "SUBSCRIPTION_DELETED", subscription: { id: cSub } });
+    expect((await admin.from("organizations").select("plan_id").eq("id", c.orgId).single()).data!.plan_id).toBe("pro");
   });
 });
 
