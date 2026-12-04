@@ -1,25 +1,21 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { publicEnv } from "@/lib/env";
+import { safeNext as safePath } from "@/lib/safe-next";
 import { fail, type ActionResult } from "@/lib/errors";
 import { forgotSchema, resetSchema, signInSchema, signUpSchema } from "./schemas";
 
-function safeNext(next: FormDataEntryValue | null, fallback = "/app"): string {
-  const v = typeof next === "string" ? next : "";
-  // apenas caminhos internos (evita open redirect)
-  return v.startsWith("/") && !v.startsWith("//") && !v.startsWith("/\\") ? v : fallback;
-}
+/** Só caminhos internos (evita redirecionamento para outro site). */
+const safeNext = (next: FormDataEntryValue | null, fallback = "/app") => safePath(next, fallback);
 
-async function origin() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? "http";
-  return host ? `${proto}://${host}` : publicEnv.NEXT_PUBLIC_APP_URL;
-}
+/**
+ * Endereço do app nos links enviados por e-mail. Vem da configuração, nunca do header
+ * Host da requisição (que quem chama pode escolher).
+ */
+const appUrl = () => publicEnv.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
 
 export async function signIn(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   const parsed = signInSchema.safeParse(Object.fromEntries(formData));
@@ -46,7 +42,7 @@ export async function signUp(_prev: ActionResult | null, formData: FormData): Pr
     password: parsed.data.password,
     options: {
       data: { full_name: parsed.data.fullName },
-      emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}`,
+      emailRedirectTo: `${appUrl()}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
   if (error) {
@@ -64,7 +60,7 @@ export async function requestPasswordReset(_prev: ActionResult | null, formData:
   if (!parsed.success) return fail("Informe um e-mail válido.", z.flattenError(parsed.error).fieldErrors);
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${await origin()}/auth/callback?next=/redefinir-senha`,
+    redirectTo: `${appUrl()}/auth/callback?next=/redefinir-senha`,
   });
   // resposta idêntica exista ou não a conta (evita enumeração de e-mails)
   return { ok: true, message: "Se houver uma conta com este e-mail, você receberá um link para redefinir a senha." };

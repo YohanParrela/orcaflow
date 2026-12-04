@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { safeNext } from "@/lib/safe-next";
 import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = { title: "Entrar" };
@@ -10,7 +11,7 @@ const NOTICES: Record<string, string> = {
 
 export default async function SignInPage({ searchParams }: PageProps<"/entrar">) {
   const sp = await searchParams;
-  const next = typeof sp.next === "string" ? sp.next : undefined;
+  const next = safeNext(sp.next, "") || undefined;
   const notice = typeof sp.erro === "string" ? NOTICES[sp.erro] : undefined;
   return (
     <>
