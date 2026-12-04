@@ -7,8 +7,12 @@
    ```bash
    npx supabase login
    npx supabase link --project-ref <ref-do-projeto>
-   npx supabase db push
+   npx supabase db push --remote --dry-run   # confere o que será aplicado
+   npx supabase db push --remote
+   npm run db:types:remote                   # tipos gerados a partir do projeto
+   npx supabase db advisors --remote         # linter de segurança/desempenho
    ```
+   Os avisos restantes do linter sobre funções `SECURITY DEFINER` executáveis são intencionais: são as RPCs que o app chama, e cada uma verifica internamente quem é o usuário e a empresa.
 3. **Authentication → URL Configuration**
    - Site URL: `https://seu-dominio.com.br`
    - Redirect URLs: `https://seu-dominio.com.br/**` (e a URL de preview da Vercel, se usar)

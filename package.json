@@ -18,7 +18,7 @@
     "db:start": "supabase start -x realtime,edge-runtime,vector,logflare,supavisor,imgproxy",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "db:types:remote": "supabase gen types typescript --linked --schema public > src/lib/supabase/types.ts",
+    "db:types:remote": "supabase gen types typescript --remote --schema public > src/lib/supabase/types.ts",
     "test:integration": "vitest run --config vitest.integration.config.mts",
     "seed:dev": "node scripts/seed-dev.mjs"
   },
