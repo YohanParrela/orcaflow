@@ -52,6 +52,9 @@ npx supabase gen types typescript --local --schema public > src/lib/supabase/typ
 - No `.env.local`, chaves do Asaas começam com `$` e o Next expande variáveis: escreva `ASAAS_API_KEY=\$aact_…`. Na Vercel, cole a chave como está.
 - Supabase CLI: comandos na nuvem precisam de `--remote`; alterações exigem `--yes` (regra 1).
 - `vercel env rm` exige `--confirm-name NOME`.
+- `supabase projects api-keys` devolve a chave `sb_secret_…` **mascarada** sem `--reveal`; a mascarada é aceita pela Vercel e só falha em execução (`Invalid API key`).
+- Para gravar segredo na Vercel pelo Git Bash, passe o valor pela entrada padrão de um processo Node (`execFileSync(..., { input })`); um `printf | npx vercel env add` gravou valor que não funcionou.
+- Staging: Supabase separado + Preview da Vercel com alias fixo (ver `docs/deploy.md`). Migrations e deploys vão primeiro para lá.
 - Webhook do Asaas é idempotente por `billing_events.event_id`; nos testes, use ids de evento únicos por execução.
 
 ## Pronto quer dizer
