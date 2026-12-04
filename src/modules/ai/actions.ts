@@ -72,7 +72,7 @@ export async function generateQuoteDraft(text: string): Promise<ActionResult<Dra
       latency_ms: Date.now() - started,
     });
     if (e instanceof AiProviderError && e.status === 401) return fail("A chave da IA é inválida. Verifique a configuração do servidor.");
-    if (e instanceof AiProviderError && e.status === 402) return fail("O saldo da conta de IA acabou. Verifique o painel da DeepSeek.");
+    if (e instanceof AiProviderError && e.status === 402) return fail("O saldo da conta de IA acabou. Verifique o painel do provedor de IA.");
     if (e instanceof Error && e.name === "TimeoutError") return fail("A IA demorou demais para responder. Tente novamente.");
     return fail("Não foi possível gerar o rascunho agora. Tente novamente ou monte o orçamento manualmente.");
   }

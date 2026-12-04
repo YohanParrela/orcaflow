@@ -33,7 +33,8 @@
 | `NEXT_PUBLIC_APP_URL` | `https://seu-dominio.com.br` (usado nos links enviados ao cliente) |
 | `IP_HASH_SALT` | segredo aleatório (32+ caracteres) |
 | `LINK_TOKEN_SECRET` | segredo aleatório (32+ caracteres) — não troque depois, ou os links atuais não poderão ser copiados de novo |
-| `DEEPSEEK_API_KEY` | chave da DeepSeek |
+| `DEEPSEEK_API_KEY` | chave do provedor de IA (DeepSeek ou River AI) |
+| `DEEPSEEK_BASE_URL`, `DEEPSEEK_MODEL` | endpoint e modelo compatíveis com OpenAI (exemplos no `.env.example`) |
 | `PLAN_SELF_SERVICE` | `true` durante a validação (troca de plano sem cobrança) ou `false` |
 | `NEXT_PUBLIC_LEGAL_NAME`, `NEXT_PUBLIC_SUPPORT_EMAIL` | dados exibidos em Privacidade/Termos |
 
@@ -44,7 +45,7 @@
 - [ ] Domínio próprio com HTTPS e Site URL do Supabase atualizada
 - [ ] SMTP próprio configurado e e-mails em português
 - [ ] `NEXT_PUBLIC_LEGAL_NAME` e `NEXT_PUBLIC_SUPPORT_EMAIL` preenchidos (LGPD)
-- [ ] Limites de uso da conta DeepSeek definidos no painel do provedor
+- [ ] Limites de uso da conta de IA (DeepSeek/River) definidos no painel do provedor
 - [ ] Backups do banco (Supabase Pro faz backups diários)
 - [ ] `AI_PROVIDER` **não** definido em produção
 - [ ] Planos/limites revisados na tabela `plans` (podem ser alterados por SQL sem novo deploy)

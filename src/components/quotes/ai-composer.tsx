@@ -122,7 +122,7 @@ export function AiComposer({ base, available, unavailableReason }: { base: Edito
           </p>
         )}
         <p className="mt-3 text-xs text-muted-foreground">
-          O texto é processado por um provedor de IA (DeepSeek) apenas para montar o rascunho. Evite incluir dados pessoais sensíveis do cliente.
+          O texto é processado por um provedor de IA (River AI, modelo DeepSeek) apenas para montar o rascunho. Evite incluir dados pessoais sensíveis do cliente.
         </p>
       </section>
 

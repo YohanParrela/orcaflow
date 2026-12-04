@@ -28,7 +28,7 @@ Plataforma SaaS para criar, enviar e acompanhar **orçamentos comerciais** com a
 - **Tailwind CSS 4** + **shadcn/ui** (Base UI) — tema claro/escuro, acessível
 - **Supabase** — Postgres, Auth, Storage, Row Level Security, `pg_cron`
 - **Zod** para validação compartilhada cliente/servidor
-- **DeepSeek API** (compatível com OpenAI) via servidor, atrás de uma interface de provedor
+- **DeepSeek** via qualquer API compatível com OpenAI (DeepSeek direto ou River AI), só no servidor, atrás de uma interface de provedor
 - **@react-pdf/renderer** para PDF · **Recharts** para gráficos · **dnd-kit** para o Kanban
 - **Vitest** (unidade e integração com o banco) + **Playwright** (E2E)
 

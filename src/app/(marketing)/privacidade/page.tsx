@@ -34,7 +34,7 @@ export default function PrivacyPage() {
 
       <h2>Inteligência artificial</h2>
       <p>
-        Quando você usa a geração com IA, o texto digitado e nomes de itens do seu catálogo são enviados ao provedor de IA (DeepSeek) apenas para montar o rascunho.
+        Quando você usa a geração com IA, o texto digitado e nomes de itens do seu catálogo são enviados ao provedor de IA (River AI, que executa o modelo DeepSeek) apenas para montar o rascunho.
         Evite incluir dados pessoais sensíveis nessas descrições. O resultado é sempre revisado por você antes de ser salvo.
       </p>
 

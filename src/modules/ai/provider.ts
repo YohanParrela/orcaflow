@@ -43,7 +43,7 @@ export const deepseek: LlmProvider = {
       }),
       signal: opts?.signal ?? AbortSignal.timeout(45_000),
     });
-    if (!res.ok) throw new AiProviderError(`DeepSeek respondeu ${res.status}`, res.status);
+    if (!res.ok) throw new AiProviderError(`Provedor de IA respondeu ${res.status}`, res.status);
     const json = (await res.json()) as {
       model?: string;
       choices?: { message?: { content?: string } }[];
