@@ -103,6 +103,10 @@ export function applyEvent(current: SubState, ev: AsaasEvent, today: string): Tr
 
     case "SUBSCRIPTION_DELETED":
     case "SUBSCRIPTION_INACTIVATED": {
+      // Assinatura nunca paga não mudou o plano da empresa; cancelá-la também não muda.
+      if (current.status === "pending") {
+        return { state: { ...current, status: "canceled", graceUntil: null }, effectivePlan: null, invoiceUrl: null, notify: null };
+      }
       const stillPaid = current.currentPeriodEnd !== null && current.currentPeriodEnd >= today && current.status !== "past_due";
       return {
         state: { ...current, status: "canceled", graceUntil: null },

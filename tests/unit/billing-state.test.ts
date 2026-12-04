@@ -87,9 +87,22 @@ describe("estorno e cancelamento", () => {
     expect(t.effectivePlan).toBeNull();
   });
 
-  it("cancelamento sem período pago (ou em atraso) rebaixa na hora", () => {
+  it("cancelar assinatura nunca paga não mexe no plano atual da empresa", () => {
+    const ev = { id: "evt_p", event: "SUBSCRIPTION_DELETED", subscription: { id: "sub_1" } };
+    const t = applyEvent(pending, ev, "2026-12-20");
+    expect(t.state.status).toBe("canceled");
+    expect(t.effectivePlan).toBeNull();
+  });
+
+  it("Pro pago até o fim do mês, nova assinatura Business cancelada antes de pagar: continua no Pro", () => {
+    // reassinatura durante período pago: grava 'active' com o período do Pro; o plano da empresa segue Pro
+    const upgrade: SubState = { status: "active", planId: "business", currentPeriodEnd: "2027-01-04", graceUntil: null };
+    const t = applyEvent(upgrade, { id: "evt_b", event: "SUBSCRIPTION_DELETED", subscription: { id: "sub_2" } }, "2026-12-20");
+    expect(t.effectivePlan).toBeNull();
+  });
+
+  it("cancelamento em atraso rebaixa na hora", () => {
     const ev = { id: "evt_y", event: "SUBSCRIPTION_DELETED", subscription: { id: "sub_1" } };
-    expect(applyEvent(pending, ev, "2026-12-20").effectivePlan).toBe("free");
     expect(applyEvent({ ...active, status: "past_due", graceUntil: "2027-01-11" }, ev, "2027-01-06").effectivePlan).toBe("free");
   });
 
