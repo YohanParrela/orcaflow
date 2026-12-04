@@ -1,6 +1,8 @@
 import { formatBRL } from "@/lib/money";
 
-export type NotificationKind = "quote_viewed" | "quote_approved" | "quote_rejected" | "quote_changes_requested";
+export type QuoteNotificationKind = "quote_viewed" | "quote_approved" | "quote_rejected" | "quote_changes_requested";
+export type BillingNotificationKind = "billing_paid" | "billing_overdue" | "billing_downgraded";
+export type NotificationKind = QuoteNotificationKind | BillingNotificationKind;
 export type ResponseAction = "approved" | "rejected" | "changes_requested";
 
 /** Frase do aviso, usada no sino do app e no assunto do e-mail. */
@@ -15,6 +17,12 @@ export function notificationHeadline(kind: NotificationKind, name: string | null
       return `${who} recusou o orçamento ${code}`;
     case "quote_changes_requested":
       return `${who} pediu alterações no orçamento ${code}`;
+    case "billing_paid":
+      return "Pagamento confirmado: seu plano está ativo";
+    case "billing_overdue":
+      return "Mensalidade em atraso: pague para manter seu plano";
+    case "billing_downgraded":
+      return "Sua empresa voltou para o plano Gratuito";
   }
 }
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { BellIcon, CheckCheckIcon, CheckIcon, EyeIcon, PencilLineIcon, XIcon } from "lucide-react";
+import { AlertTriangleIcon, ArrowDownIcon, BellIcon, CheckCheckIcon, CheckIcon, CreditCardIcon, EyeIcon, PencilLineIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatRelative } from "@/lib/format";
@@ -19,6 +19,9 @@ const ICON = {
   quote_approved: { Icon: CheckIcon, className: "bg-success/14 text-success" },
   quote_rejected: { Icon: XIcon, className: "bg-destructive/10 text-destructive" },
   quote_changes_requested: { Icon: PencilLineIcon, className: "bg-warning/18 text-[color-mix(in_oklch,var(--warning),var(--foreground)_45%)]" },
+  billing_paid: { Icon: CreditCardIcon, className: "bg-success/14 text-success" },
+  billing_overdue: { Icon: AlertTriangleIcon, className: "bg-warning/18 text-[color-mix(in_oklch,var(--warning),var(--foreground)_45%)]" },
+  billing_downgraded: { Icon: ArrowDownIcon, className: "bg-destructive/10 text-destructive" },
 } as const;
 
 const REFRESH_MS = 60_000;
@@ -62,7 +65,7 @@ export function NotificationBell() {
       setUnread((u) => Math.max(0, u - 1));
       void markNotificationRead(n.id);
     }
-    router.push(`/app/orcamentos/${n.quoteId}`);
+    router.push(n.href);
   };
 
   const readAll = () => {

@@ -9,7 +9,7 @@ import { notificationHeadline, type NotificationKind } from "./email";
 
 export type NotificationItem = {
   id: string;
-  quoteId: string;
+  href: string;
   kind: NotificationKind;
   headline: string;
   quoteTitle: string;
@@ -35,10 +35,10 @@ export async function getNotifications(): Promise<{ items: NotificationItem[]; u
     const q = n.quotes as unknown as { code: string; title: string } | null;
     return {
       id: n.id,
-      quoteId: n.quote_id,
+      href: n.quote_id ? `/app/orcamentos/${n.quote_id}` : "/app/configuracoes/plano",
       kind: n.kind as NotificationKind,
       headline: notificationHeadline(n.kind as NotificationKind, n.actor_name, q?.code ?? ""),
-      quoteTitle: q?.title ?? "",
+      quoteTitle: q?.title ?? (n.quote_id ? "" : "Plano e cobrança"),
       message: n.message,
       createdAt: n.created_at,
       read: n.read_at !== null,

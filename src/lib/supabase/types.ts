@@ -25,6 +25,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"billing_events": {
+                  Row: {
+                    "error": string | null,"event": string,"event_id": string,"payload": NonNullable<Json>,"processed_at": string | null,"received_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "error"?: string | null,"event": string,"event_id": string,"payload": NonNullable<Json>,"processed_at"?: string | null,"received_at"?: string
+                  }
+                  Update: {
+                    "error"?: string | null,"event"?: string,"event_id"?: string,"payload"?: NonNullable<Json>,"processed_at"?: string | null,"received_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"catalog_categories": {
                   Row: {
                     "created_at": string,"id": string,"name": string,"organization_id": string
@@ -113,14 +127,14 @@ isOneToOne: false
                   ]
                 },"notifications": {
                   Row: {
-                    "actor_name": string | null,"created_at": string,"id": string,"kind": string,"message": string | null,"organization_id": string,"quote_id": string,"read_at": string | null,"user_id": string
+                    "actor_name": string | null,"created_at": string,"id": string,"kind": string,"message": string | null,"organization_id": string,"quote_id": string | null,"read_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actor_name"?: string | null,"created_at"?: string,"id"?: string,"kind": string,"message"?: string | null,"organization_id": string,"quote_id": string,"read_at"?: string | null,"user_id": string
+                    "actor_name"?: string | null,"created_at"?: string,"id"?: string,"kind": string,"message"?: string | null,"organization_id": string,"quote_id"?: string | null,"read_at"?: string | null,"user_id": string
                   }
                   Update: {
-                    "actor_name"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"message"?: string | null,"organization_id"?: string,"quote_id"?: string,"read_at"?: string | null,"user_id"?: string
+                    "actor_name"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"message"?: string | null,"organization_id"?: string,"quote_id"?: string | null,"read_at"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -381,6 +395,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"subscriptions": {
+                  Row: {
+                    "asaas_customer_id": string,"asaas_subscription_id": string | null,"billing_document": string | null,"billing_email": string | null,"billing_name": string | null,"canceled_at": string | null,"created_at": string,"current_period_end": string | null,"grace_until": string | null,"id": string,"last_invoice_url": string | null,"organization_id": string,"plan_id": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "asaas_customer_id": string,"asaas_subscription_id"?: string | null,"billing_document"?: string | null,"billing_email"?: string | null,"billing_name"?: string | null,"canceled_at"?: string | null,"created_at"?: string,"current_period_end"?: string | null,"grace_until"?: string | null,"id"?: string,"last_invoice_url"?: string | null,"organization_id": string,"plan_id": string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "asaas_customer_id"?: string,"asaas_subscription_id"?: string | null,"billing_document"?: string | null,"billing_email"?: string | null,"billing_name"?: string | null,"canceled_at"?: string | null,"created_at"?: string,"current_period_end"?: string | null,"grace_until"?: string | null,"id"?: string,"last_invoice_url"?: string | null,"organization_id"?: string,"plan_id"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "subscriptions_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: true
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "subscriptions_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "plans"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"usage_counters": {
                   Row: {
                     "ai_requests": number,"organization_id": string,"period": string,"quotes_created": number
@@ -407,7 +447,13 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "check_rate_limit":
+            "apply_billing_downgrades":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"apply_billing_state":
+{ Args: { "p_effective_plan": string,"p_grace_until": string,"p_invoice_url": string,"p_notify": string,"p_period_end": string,"p_status": string,"p_subscription_id": string }; Returns: undefined
+                           },
+"check_rate_limit":
 { Args: { "p_bucket": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
                            },
 "consume_ai_request":
