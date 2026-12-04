@@ -20,7 +20,8 @@ Plataforma SaaS para criar, enviar e acompanhar **orçamentos comerciais** com a
 | Painel | Orçamentos criados, valor em negociação, valor aprovado (≠ pagamento recebido), conversão, gráfico por período |
 | Compartilhamento | Copiar link, WhatsApp com mensagem pronta (envio sempre manual) |
 | Avisos | Sino no app quando o cliente abre ou responde; e-mail opcional (Resend) quando ele aprova, recusa ou pede alteração |
-| Planos | Gratuito, Pro e Business com limites configuráveis no banco; sem cobrança real ainda |
+| Planos e cobrança | Gratuito, Pro e Business; assinatura mensal pelo Asaas (Pix, boleto ou cartão), webhook idempotente, 7 dias de tolerância em atraso, cancelamento e troca de plano |
+| Equipe | Convites por link ou e-mail, papéis dono/administrador/membro, limite de usuários do plano |
 | LGPD | Exportação de dados (JSON), exclusão definitiva da conta, política de privacidade e termos |
 
 ## Stack
@@ -99,10 +100,9 @@ tests/                 unit/, integration/, e2e/
 
 ## Roadmap
 
-- Cobrança recorrente (Stripe/Asaas/Pagar.me) ativando os planos pagos
 - Transcrição de áudio para gerar orçamentos falando (interface `Transcriber` já prevista)
-- Convites de usuários e permissões avançadas (plano Business; papéis já existem no banco)
-- Modelos de orçamento, relatórios avançados, notificações por e-mail ao receber resposta
+- Modelos de orçamento e relatórios avançados
+- Débito automático no cartão (Asaas Checkout) e Pix Automático
 
 ## Licença
 

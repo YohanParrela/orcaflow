@@ -27,7 +27,21 @@ export default function TermsPage() {
         <li>É proibido usar o serviço para envio de mensagens não solicitadas ou conteúdo ilícito.</li>
       </ul>
       <h2>Planos</h2>
-      <p>Os limites de cada plano são exibidos em Configurações → Plano e uso. Planos pagos e suas condições de cobrança serão informados antes de qualquer contratação.</p>
+      <p>Os limites de cada plano são exibidos em Configurações → Plano e uso.</p>
+      <p>
+        Os planos pagos são cobrados mensalmente pelo Asaas, por Pix, boleto ou cartão, com renovação automática. O plano é ativado quando o pagamento é
+        confirmado. Você pode trocar de plano ou cancelar a qualquer momento em Configurações → Plano e uso: após o cancelamento não há novas cobranças e
+        os recursos pagos continuam até o fim do período já pago.
+      </p>
+      <p>
+        Se uma mensalidade não for paga até o vencimento, os recursos do plano continuam por 7 dias; depois disso a empresa passa para o plano Gratuito.
+        Nenhum dado é apagado por causa de atraso ou cancelamento.
+      </p>
+      <h2>Equipe</h2>
+      <p>
+        O dono da conta e os administradores podem convidar pessoas para a empresa, dentro do limite de usuários do plano. Quem convida é responsável por
+        dar acesso apenas a quem deve ver os dados da empresa e pode remover esse acesso a qualquer momento.
+      </p>
       <h2>Encerramento</h2>
       <p>Você pode exportar seus dados e excluir sua conta a qualquer momento. Podemos suspender contas que violem estes termos.</p>
     </LegalPage>

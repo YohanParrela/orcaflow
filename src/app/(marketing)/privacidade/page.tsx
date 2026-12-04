@@ -40,9 +40,12 @@ export default function PrivacyPage() {
 
       <h2>Compartilhamento</h2>
       <p>
-        Usamos provedores de infraestrutura (hospedagem, banco de dados, autenticação, IA e envio de e-mails) que tratam dados em nosso nome. Não vendemos dados pessoais.
+        Usamos provedores de infraestrutura (hospedagem, banco de dados, autenticação, IA, envio de e-mails e cobrança) que tratam dados em nosso nome. Não vendemos dados pessoais.
         Os avisos por e-mail (quando um cliente responde a um orçamento) são enviados pela Resend e contêm o nome do cliente, a mensagem dele e o título e o valor do orçamento;
         cada usuário pode desativá-los em Configurações → Conta.
+        As assinaturas dos planos pagos são cobradas pelo Asaas, que recebe o nome ou razão social, o CPF ou CNPJ e o e-mail informados na contratação;
+        dados de cartão são digitados diretamente na página do Asaas e nunca passam pelo OrçaFlow.
+        Convites para a equipe guardam o e-mail convidado até serem aceitos, revogados ou expirarem.
         O link público de um orçamento mostra apenas o que está no orçamento; ele pode ser desativado a qualquer momento por você.
       </p>
 

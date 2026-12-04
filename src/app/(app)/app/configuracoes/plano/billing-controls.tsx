@@ -32,7 +32,7 @@ export function SubscribeDialog({ planId, planName, price, defaults }: { planId:
           <DialogDescription>
             {done
               ? "Pague a primeira fatura para ativar o plano. Pode ser por Pix, boleto ou cartão, na página segura do Asaas."
-              : `${price} por mês, renovação automática. Você recebe uma fatura por mês e pode cancelar quando quiser.`}
+              : `${price}, com renovação automática. Você recebe uma fatura por mês e pode cancelar quando quiser.`}
           </DialogDescription>
         </DialogHeader>
 

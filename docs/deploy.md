@@ -36,12 +36,28 @@
 | `DEEPSEEK_API_KEY` | chave do provedor de IA (DeepSeek ou River AI) |
 | `DEEPSEEK_BASE_URL`, `DEEPSEEK_MODEL` | endpoint e modelo compatíveis com OpenAI (exemplos no `.env.example`) |
 | `RESEND_API_KEY`, `EMAIL_FROM` | opcional: avisos por e-mail quando o cliente responde (Resend, com domínio verificado) |
+| `ASAAS_API_KEY`, `ASAAS_ENV`, `ASAAS_WEBHOOK_TOKEN` | cobrança dos planos (ver seção 3) |
 | `PLAN_SELF_SERVICE` | `true` durante a validação (troca de plano sem cobrança) ou `false` |
 | `NEXT_PUBLIC_LEGAL_NAME`, `NEXT_PUBLIC_SUPPORT_EMAIL` | dados exibidos em Privacidade/Termos |
 
 3. Deploy. Depois, acesse `/cadastrar`, crie a conta e conclua o onboarding.
 
-## 3. Checklist de produção
+## 3. Cobrança com Asaas
+
+1. Crie uma conta em https://sandbox.asaas.com para testar (a conta de produção em https://www.asaas.com precisa ser aprovada pelo Asaas).
+2. Gere a chave em **Integrações → Chaves de API** e coloque em `ASAAS_API_KEY`, com `ASAAS_ENV=sandbox` (ou `production`).
+3. Gere um token para o webhook: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` e coloque em `ASAAS_WEBHOOK_TOKEN`.
+4. Em **Integrações → Webhooks**, crie um webhook:
+   - URL: `https://seu-dominio/api/webhooks/asaas`
+   - Token de autenticação: o mesmo valor de `ASAAS_WEBHOOK_TOKEN`
+   - Envio: **sequencial**; versão da API: v3
+   - Eventos: `PAYMENT_CREATED`, `PAYMENT_UPDATED`, `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED`, `PAYMENT_OVERDUE`, `PAYMENT_REFUNDED`, `PAYMENT_CHARGEBACK_REQUESTED`, `SUBSCRIPTION_DELETED`, `SUBSCRIPTION_INACTIVATED`
+5. Faça um novo deploy para as variáveis valerem.
+6. Teste no sandbox: assine um plano, confirme a fatura com `POST /v3/sandbox/payment/{id}/confirm` (ou pelo painel) e veja o plano mudar em Configurações → Plano e uso.
+
+Regras: o plano é ativado na confirmação do pagamento; em atraso, os recursos continuam por 7 dias e depois a empresa volta ao Gratuito (job diário `orcaflow-billing-downgrades`); cancelamento mantém o plano até o fim do período pago. Os eventos recebidos ficam em `billing_events` (auditoria e idempotência).
+
+## 4. Checklist de produção
 
 - [ ] Domínio próprio com HTTPS e Site URL do Supabase atualizada
 - [ ] SMTP próprio configurado e e-mails em português
@@ -49,6 +65,7 @@
 - [ ] Limites de uso da conta de IA (DeepSeek/River) definidos no painel do provedor
 - [ ] Backups do banco (Supabase Pro faz backups diários)
 - [ ] `AI_PROVIDER` **não** definido em produção
+- [ ] `PLAN_SELF_SERVICE=false` e Asaas com chave de produção e webhook ativo
 - [ ] Planos/limites revisados na tabela `plans` (podem ser alterados por SQL sem novo deploy)
 
 ## Ajustar planos e limites
