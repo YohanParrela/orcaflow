@@ -1,6 +1,12 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "orcaflow-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 }
+    { "name": "orcaflow-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 },
+    {
+      "name": "orcaflow-local-build",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/with-local-db.mjs", "npx", "next", "start", "-p", "3100"],
+      "port": 3100
+    }
   ]
 }
