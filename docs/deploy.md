@@ -68,6 +68,26 @@ Regras: o plano é ativado na confirmação do pagamento; em atraso, os recursos
 - [ ] `PLAN_SELF_SERVICE=false` e Asaas com chave de produção e webhook ativo
 - [ ] Planos/limites revisados na tabela `plans` (podem ser alterados por SQL sem novo deploy)
 
+## Staging
+
+Ambiente para testar antes da produção: um segundo projeto no Supabase e os deploys de **Preview** da Vercel, que leem só as variáveis do ambiente Preview. O endereço fixo é um alias da Vercel.
+
+- Segredos e ids do staging ficam em `.env.staging.local` (fora do git): senha do banco, URL, ref do projeto, token do webhook.
+- Migrations no staging **sem trocar o vínculo da CLI** (que aponta para a produção):
+  ```bash
+  npx supabase db push --remote=<ref-do-staging> --dry-run
+  npx supabase db push --remote=<ref-do-staging> --yes
+  ```
+  Ordem: staging primeiro, conferir, depois produção.
+- Publicar no staging:
+  ```bash
+  npx vercel deploy                                   # preview, nunca --prod
+  npx vercel alias set <url-do-deploy> <alias-do-staging>
+  ```
+- Cobrança no staging: Asaas **sandbox** (`ASAAS_ENV=sandbox`), com o webhook do sandbox apontando para o alias do staging.
+- Os previews da Vercel exigem login (Vercel Authentication). Para o webhook do Asaas passar, use o *Protection Bypass for Automation* da Vercel e acrescente `?x-vercel-protection-bypass=<segredo>` à URL do webhook.
+- No Supabase do staging, **Authentication → URL Configuration**: Site URL e Redirect URLs com o alias do staging.
+
 ## Ajustar planos e limites
 
 ```sql
