@@ -19,6 +19,7 @@ Plataforma SaaS para criar, enviar e acompanhar **orçamentos comerciais** com a
 | Gestão | Tabela com busca/filtros/ordenação, Kanban com arrastar e soltar, histórico de atividades |
 | Painel | Orçamentos criados, valor em negociação, valor aprovado (≠ pagamento recebido), conversão, gráfico por período |
 | Compartilhamento | Copiar link, WhatsApp com mensagem pronta (envio sempre manual) |
+| Avisos | Sino no app quando o cliente abre ou responde; e-mail opcional (Resend) quando ele aprova, recusa ou pede alteração |
 | Planos | Gratuito, Pro e Business com limites configuráveis no banco; sem cobrança real ainda |
 | LGPD | Exportação de dados (JSON), exclusão definitiva da conta, política de privacidade e termos |
 

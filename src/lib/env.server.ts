@@ -12,6 +12,9 @@ const serverSchema = z.object({
   LINK_TOKEN_SECRET: z.string().min(32).default("orcaflow-dev-link-secret-change-me-please"),
   // Modo de validação comercial: permite trocar de plano sem cobrança.
   PLAN_SELF_SERVICE: z.enum(["true", "false"]).default("false"),
+  // E-mails de aviso (Resend). Sem a chave, os avisos ficam só no sino do app.
+  RESEND_API_KEY: z.string().min(10).optional(),
+  EMAIL_FROM: z.string().default("OrçaFlow <onboarding@resend.dev>"),
 });
 
 export const serverEnv = serverSchema.parse({
@@ -22,4 +25,6 @@ export const serverEnv = serverSchema.parse({
   IP_HASH_SALT: process.env.IP_HASH_SALT || undefined,
   PLAN_SELF_SERVICE: process.env.PLAN_SELF_SERVICE || undefined,
   LINK_TOKEN_SECRET: process.env.LINK_TOKEN_SECRET || undefined,
+  RESEND_API_KEY: process.env.RESEND_API_KEY || undefined,
+  EMAIL_FROM: process.env.EMAIL_FROM || undefined,
 });

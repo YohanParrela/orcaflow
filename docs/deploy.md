@@ -35,6 +35,7 @@
 | `LINK_TOKEN_SECRET` | segredo aleatório (32+ caracteres) — não troque depois, ou os links atuais não poderão ser copiados de novo |
 | `DEEPSEEK_API_KEY` | chave do provedor de IA (DeepSeek ou River AI) |
 | `DEEPSEEK_BASE_URL`, `DEEPSEEK_MODEL` | endpoint e modelo compatíveis com OpenAI (exemplos no `.env.example`) |
+| `RESEND_API_KEY`, `EMAIL_FROM` | opcional: avisos por e-mail quando o cliente responde (Resend, com domínio verificado) |
 | `PLAN_SELF_SERVICE` | `true` durante a validação (troca de plano sem cobrança) ou `false` |
 | `NEXT_PUBLIC_LEGAL_NAME`, `NEXT_PUBLIC_SUPPORT_EMAIL` | dados exibidos em Privacidade/Termos |
 

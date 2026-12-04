@@ -40,7 +40,9 @@ export default function PrivacyPage() {
 
       <h2>Compartilhamento</h2>
       <p>
-        Usamos provedores de infraestrutura (hospedagem, banco de dados, autenticação e IA) que tratam dados em nosso nome. Não vendemos dados pessoais.
+        Usamos provedores de infraestrutura (hospedagem, banco de dados, autenticação, IA e envio de e-mails) que tratam dados em nosso nome. Não vendemos dados pessoais.
+        Os avisos por e-mail (quando um cliente responde a um orçamento) são enviados pela Resend e contêm o nome do cliente, a mensagem dele e o título e o valor do orçamento;
+        cada usuário pode desativá-los em Configurações → Conta.
         O link público de um orçamento mostra apenas o que está no orçamento; ele pode ser desativado a qualquer momento por você.
       </p>
 

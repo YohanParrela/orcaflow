@@ -2,6 +2,8 @@
 
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { emailQuoteResponse } from "@/modules/notifications/notify";
 import { z } from "zod";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { fail, friendlyDbError, type ActionResult } from "@/lib/errors";
@@ -34,9 +36,10 @@ export async function respondToQuote(_prev: ActionResult | null, formData: FormD
     p_user_agent: h.get("user-agent")?.slice(0, 300) ?? undefined,
   });
   if (error) return fail(friendlyDbError(error));
+  after(() => emailQuoteResponse(token));
   revalidatePath(`/o/${token}`);
   const msg = {
-    approved: "Aprovação registrada. A empresa já pode ver sua resposta.",
+    approved: "Aprovação registrada. A empresa recebeu um aviso.",
     rejected: "Resposta registrada. Obrigado por avisar.",
     changes_requested: "Pedido de alteração enviado. A empresa vai revisar o orçamento.",
   }[action];

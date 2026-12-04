@@ -4,6 +4,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { Separator } from "@/components/ui/separator";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { CommandMenu } from "@/components/layout/command-menu";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { requireOrg } from "@/modules/auth/session";
 import { getUsage } from "@/modules/billing/usage";
 import { logoUrl } from "@/modules/orgs/logo";
@@ -28,6 +29,9 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
           <SidebarTrigger className="-ml-1" aria-label="Alternar menu lateral" />
           <Separator orientation="vertical" className="mr-1 h-5" />
           <CommandMenu />
+          <div className="ml-auto">
+            <NotificationBell />
+          </div>
         </header>
         <div className="min-w-0 flex-1">{children}</div>
       </SidebarInset>

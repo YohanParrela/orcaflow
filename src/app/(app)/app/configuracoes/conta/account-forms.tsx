@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { setEmailNotifications } from "@/modules/notifications/actions";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -31,6 +34,45 @@ export function ProfileForm({ name }: { name: string }) {
         <SubmitButton pending={pending} pendingLabel="Salvando…">Salvar perfil</SubmitButton>
       </div>
     </form>
+  );
+}
+
+export function EmailNotificationsToggle({ enabled, available }: { enabled: boolean; available: boolean }) {
+  const [checked, setChecked] = useState(enabled);
+  const [pending, start] = useTransition();
+  const change = (value: boolean) => {
+    setChecked(value);
+    start(async () => {
+      const r = await setEmailNotifications(value);
+      if (r.ok) toast.success(r.message);
+      else {
+        setChecked(!value);
+        toast.error(r.error);
+      }
+    });
+  };
+  return (
+    <div className="grid max-w-xl gap-1">
+      <label className="flex items-start justify-between gap-6">
+        <span className="grid gap-0.5">
+          <span className="text-sm font-medium">E-mail quando um cliente responder</span>
+          <span id="email-notifications-hint" className="text-sm text-muted-foreground">
+            Aprovações, recusas e pedidos de alteração. Os avisos no sino do app continuam sempre ativos.
+          </span>
+        </span>
+        <Switch
+          checked={checked}
+          onCheckedChange={change}
+          disabled={pending}
+          className="mt-1"
+          aria-label="E-mail quando um cliente responder"
+          aria-describedby="email-notifications-hint"
+        />
+      </label>
+      {!available && (
+        <p className="text-xs text-muted-foreground">O envio de e-mails ainda não foi configurado neste servidor; por enquanto os avisos aparecem só no app.</p>
+      )}
+    </div>
   );
 }
 

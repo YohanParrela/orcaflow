@@ -73,6 +73,17 @@ test("do cadastro à aprovação pelo cliente", async ({ page, browser }) => {
   // Dono vê a aprovação e o valor aprovado no painel
   await page.reload();
   await expect(page.getByText("Cliente E2E aprovou a versão 1", { exact: true })).toBeVisible();
+
+  // Aviso no sino: visualização + aprovação, depois marcar como lidos
+  const bell = page.getByRole("button", { name: /^Avisos: \d+ não lidos?$/ });
+  await expect(bell).toBeVisible();
+  await bell.click();
+  await expect(page.getByText(/^Cliente E2E aprovou o orçamento ORC-\d{4}-\d{4}$/)).toBeVisible();
+  await expect(page.getByText(/^Cliente E2E abriu o orçamento ORC-\d{4}-\d{4}$/)).toBeVisible();
+  await page.getByRole("button", { name: "Marcar todos como lidos" }).click();
+  await expect(page.getByRole("button", { name: "Avisos", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+
   await page.goto("/app");
   await expect(page.getByText("R$ 951,00").filter({ visible: true }).first()).toBeVisible();
 
