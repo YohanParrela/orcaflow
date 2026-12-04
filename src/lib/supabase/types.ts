@@ -578,7 +578,7 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "respond_public_quote":
-{ Args: { "p_action": Database["public"]['Enums']["response_action"],"p_ip_hash"?: string,"p_message": string,"p_name": string,"p_token": string,"p_user_agent"?: string }; Returns: Json
+{ Args: { "p_action": Database["public"]['Enums']["response_action"],"p_ip_hash"?: string,"p_message": string,"p_name": string,"p_token": string,"p_user_agent"?: string,"p_version": number }; Returns: Json
                            },
 "revoke_invitation":
 { Args: { "p_id": string }; Returns: undefined
@@ -588,6 +588,9 @@ isOneToOne: false
                            },
 "save_quote":
 { Args: { "p_data": Json,"p_items": Json,"p_org": string,"p_quote_id": string }; Returns: string
+                           },
+"set_quote_status":
+{ Args: { "p_quote_id": string,"p_status": Database["public"]['Enums']["quote_status"] }; Returns: undefined
                            },
 "team_members":
 { Args: Record<PropertyKey, never>; Returns: {

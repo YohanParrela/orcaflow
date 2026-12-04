@@ -20,7 +20,19 @@ const COPY: Record<Action, { title: string; submit: string; messageLabel: string
   rejected: { title: "Recusar orçamento", submit: "Confirmar recusa", messageLabel: "Quer contar o motivo?", messageRequired: false },
 };
 
-export function ResponsePanel({ token, total, brandColor }: { token: string; total: number; brandColor: string | null }) {
+export function ResponsePanel({
+  token,
+  version,
+  total,
+  brandColor,
+  canRequestChanges = true,
+}: {
+  token: string;
+  version: number;
+  total: number;
+  brandColor: string | null;
+  canRequestChanges?: boolean;
+}) {
   const [action, setAction] = useState<Action | null>(null);
   const { onSubmit, pending, fieldErrors: fe, errorState } = useFormAction(respondToQuote);
   const brandStyle = brandColor ? { backgroundColor: brandColor, color: "#fff" } : undefined;
@@ -31,10 +43,12 @@ export function ResponsePanel({ token, total, brandColor }: { token: string; tot
         <Button size="lg" className="h-11 text-base" style={brandStyle} onClick={() => setAction("approved")}>
           <CheckIcon /> Aprovar orçamento
         </Button>
-        <div className="grid grid-cols-2 gap-2">
-          <Button variant="outline" onClick={() => setAction("changes_requested")}>
-            <MessageSquareIcon /> Pedir alteração
-          </Button>
+        <div className={canRequestChanges ? "grid grid-cols-2 gap-2" : "grid gap-2"}>
+          {canRequestChanges && (
+            <Button variant="outline" onClick={() => setAction("changes_requested")}>
+              <MessageSquareIcon /> Pedir alteração
+            </Button>
+          )}
           <Button variant="outline" onClick={() => setAction("rejected")}>
             <XIcon /> Recusar
           </Button>
@@ -48,6 +62,7 @@ export function ResponsePanel({ token, total, brandColor }: { token: string; tot
     <form onSubmit={onSubmit} className="grid gap-3" noValidate>
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="action" value={action} />
+      <input type="hidden" name="version" value={version} />
       <p className="font-medium">{c.title}</p>
       {action === "approved" && (
         <p className="text-sm text-muted-foreground">

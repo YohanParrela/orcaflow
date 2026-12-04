@@ -3,14 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import type { Json, TablesUpdate } from "@/lib/supabase/types";
+import type { Json } from "@/lib/supabase/types";
 import { fail, friendlyDbError, type ActionResult } from "@/lib/errors";
 import { canManageOrg, requireOrg } from "@/modules/auth/session";
 import { buildQuotePayload, quoteEditorSchema, type QuoteEditorInput } from "./schemas";
 import { encryptToken, generateToken } from "@/modules/public-links/token";
-import { canTransition, isQuoteStatus, type QuoteStatus } from "./status";
-
-const REVISION_STATUSES: QuoteStatus[] = ["approved", "rejected", "changes_requested", "expired"];
+import { canTransition, isQuoteStatus } from "./status";
 
 export type SaveQuoteResult = ActionResult<{ id: string }> & {
   itemErrors?: { index: number; field: "quantity" | "unit_price"; message: string }[];
@@ -60,15 +58,8 @@ export async function saveQuote(input: QuoteEditorInput): Promise<SaveQuoteResul
     });
   }
 
-  if (data.id) {
-    const { data: current } = await supabase.from("quotes").select("status").eq("organization_id", ctx.org.id).eq("id", data.id).maybeSingle();
-    if (!current) return fail("Orçamento não encontrado.");
-    if (REVISION_STATUSES.includes(current.status)) {
-      const { error } = await supabase.rpc("create_quote_revision", { p_quote_id: data.id });
-      if (error) return fail(friendlyDbError(error));
-    }
-  }
-
+  // Orçamento já enviado: save_quote guarda a versão anterior e abre a próxima
+  // na mesma transação (quem estiver com a página antiga aberta não aprova sem ver a nova).
   const { data: id, error } = await supabase.rpc("save_quote", {
     p_quote_id: (data.id ?? null) as string,
     p_org: ctx.org.id,
@@ -133,21 +124,9 @@ export async function setQuoteStatus(id: string, status: string): Promise<Action
   if (q.status === status) return { ok: true };
   if (!canTransition(q.status, status)) return fail("Essa mudança de status não é permitida.");
 
-  const now = new Date().toISOString();
-  const patch: TablesUpdate<"quotes"> = { status };
-  if (status === "approved") patch.approved_at = now;
-  if (["approved", "rejected", "changes_requested"].includes(status)) patch.responded_at = now;
-  if (status === "awaiting_response") patch.approved_at = null;
-  const { error } = await supabase.from("quotes").update(patch).eq("id", id).eq("organization_id", ctx.org.id);
+  // As mesmas regras de transição são conferidas no banco (set_quote_status), que também registra o histórico.
+  const { error } = await supabase.rpc("set_quote_status", { p_quote_id: id, p_status: status });
   if (error) return fail(friendlyDbError(error));
-  await supabase.from("quote_activities").insert({
-    quote_id: id,
-    organization_id: ctx.org.id,
-    actor_type: "user",
-    actor_id: ctx.user.id,
-    event: "status_changed",
-    data: { from: q.status, to: status },
-  });
   revalidatePath("/app", "layout");
   return { ok: true, message: "Status atualizado." };
 }

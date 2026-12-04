@@ -36,6 +36,8 @@ export type PublicQuote =
       orgName: string;
       orgWhatsapp: string | null;
       code: string;
+      /** Versão exibida: a resposta do cliente vale só para ela. */
+      version: number;
     };
 
 /** Busca o orçamento pelo token (RPC pública: valida hash, revogação e limite de acesso). */
@@ -75,5 +77,6 @@ export const getPublicQuote = cache(async (token: string): Promise<PublicQuote |
     orgName: org.trade_name || org.name,
     orgWhatsapp: org.whatsapp,
     code: p.quote.code,
+    version: p.quote.version,
   };
 });

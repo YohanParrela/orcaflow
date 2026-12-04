@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { admin, anon, baseItems, baseQuote, createLink, createUserWithOrg } from "./helpers";
+import { admin, baseItems, baseQuote, createLink, createUserWithOrg } from "./helpers";
 
 type Ctx = Awaited<ReturnType<typeof createUserWithOrg>>;
 let a: Ctx;
@@ -28,15 +28,15 @@ beforeAll(async () => {
 
 describe("avisos", () => {
   it("primeira visualização do cliente gera um aviso; as seguintes não", async () => {
-    await anon().rpc("mark_public_quote_viewed", { p_token: token });
-    await anon().rpc("mark_public_quote_viewed", { p_token: token });
+    await admin.rpc("mark_public_quote_viewed", { p_token: token });
+    await admin.rpc("mark_public_quote_viewed", { p_token: token });
     const list = await listFor(a, quoteId);
     expect(list.filter((n) => n.kind === "quote_viewed")).toHaveLength(1);
     expect(list[0]?.actor_name).toBe("Maria Souza");
   });
 
   it("resposta do cliente gera aviso com nome e mensagem", async () => {
-    const { error } = await anon().rpc("respond_public_quote", {
+    const { error } = await admin.rpc("respond_public_quote", { p_version: 1,
       p_token: token, p_action: "approved", p_name: "Maria Souza", p_message: "Pode começar segunda",
     });
     expect(error).toBeNull();
@@ -47,7 +47,7 @@ describe("avisos", () => {
   it("pedido de alteração também avisa", async () => {
     const q = await newQuote(a, "Carlos");
     const t = await createLink(a.client, q);
-    await anon().rpc("respond_public_quote", { p_token: t, p_action: "changes_requested", p_name: "Carlos", p_message: "Trocar a cor" });
+    await admin.rpc("respond_public_quote", { p_version: 1, p_token: t, p_action: "changes_requested", p_name: "Carlos", p_message: "Trocar a cor" });
     expect((await listFor(a, q)).map((n) => n.kind)).toContain("quote_changes_requested");
   });
 

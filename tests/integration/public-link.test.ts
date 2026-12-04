@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { anon, baseItems, baseQuote, createLink, createUserWithOrg } from "./helpers";
+import { admin, anon, baseItems, baseQuote, createLink, createUserWithOrg } from "./helpers";
 
 type Ctx = Awaited<ReturnType<typeof createUserWithOrg>>;
 let a: Ctx;
@@ -46,20 +46,20 @@ describe("link público", () => {
   });
 
   it("visualização muda status para visualizado", async () => {
-    await anon().rpc("mark_public_quote_viewed", { p_token: token });
+    await admin.rpc("mark_public_quote_viewed", { p_token: token });
     const { data } = await a.client.from("quotes").select("status").eq("id", quoteId).single();
     expect(data?.status).toBe("viewed");
   });
 
   it("pedido de alteração exige mensagem", async () => {
-    const { error } = await anon().rpc("respond_public_quote", {
+    const { error } = await admin.rpc("respond_public_quote", { p_version: 1,
       p_token: token, p_action: "changes_requested", p_name: "Maria", p_message: "",
     });
     expect(error?.message).toContain("MESSAGE_REQUIRED");
   });
 
   it("aprovação registra resposta, data e versão", async () => {
-    const { error } = await anon().rpc("respond_public_quote", {
+    const { error } = await admin.rpc("respond_public_quote", { p_version: 1,
       p_token: token, p_action: "approved", p_name: "Maria Souza", p_message: "Pode fazer",
     });
     expect(error).toBeNull();
@@ -73,7 +73,7 @@ describe("link público", () => {
   });
 
   it("não aceita nova resposta após aprovação", async () => {
-    const { error } = await anon().rpc("respond_public_quote", {
+    const { error } = await admin.rpc("respond_public_quote", { p_version: 1,
       p_token: token, p_action: "rejected", p_name: "Maria", p_message: "",
     });
     expect(error?.message).toContain("INVALID_STATUS");

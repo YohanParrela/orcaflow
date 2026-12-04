@@ -8,7 +8,8 @@ import { QuotePdf } from "./quote-pdf";
 async function loadLogo(url: string | null): Promise<Buffer | null> {
   if (!url || /\.(svg|webp)$/i.test(url)) return null;
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+    // sem seguir redirecionamentos: o servidor só busca o próprio arquivo do logo
+    const res = await fetch(url, { signal: AbortSignal.timeout(4000), redirect: "error" });
     if (!res.ok) return null;
     const type = res.headers.get("content-type") ?? "";
     if (!/image\/(png|jpe?g)/.test(type)) return null;

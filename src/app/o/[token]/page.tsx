@@ -64,7 +64,13 @@ export default async function PublicQuotePage({ params }: PageProps<"/o/[token]"
                       Você pediu alterações em {formatDateTime(lastResponse.created_at)}. A empresa ainda pode enviar uma nova versão — ou você pode aprovar esta.
                     </p>
                   )}
-                  <ResponsePanel token={token} total={doc.quote.total_cents} brandColor={data.brandColor} />
+                  <ResponsePanel
+                    token={token}
+                    version={data.version}
+                    total={doc.quote.total_cents}
+                    brandColor={data.brandColor}
+                    canRequestChanges={status !== "changes_requested"}
+                  />
                 </>
               ) : (
                 <Outcome status={status} lastResponse={lastResponse} validUntil={doc.quote.valid_until} />
