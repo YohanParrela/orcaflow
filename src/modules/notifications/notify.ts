@@ -6,7 +6,7 @@ import { hashToken } from "@/modules/public-links/token";
 import { buildResponseEmail, type ResponseAction } from "./email";
 
 /** Envia um e-mail pela API da Resend. Retorna false se não estiver configurado ou falhar. */
-async function sendEmail(to: string, msg: { subject: string; html: string; text: string }): Promise<boolean> {
+export async function sendEmail(to: string, msg: { subject: string; html: string; text: string }): Promise<boolean> {
   if (!serverEnv.RESEND_API_KEY) return false;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",

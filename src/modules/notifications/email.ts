@@ -84,3 +84,34 @@ ${message ? `<p style="margin:16px 0 4px;font-size:13px;color:#5b6477">Mensagem 
 
   return { subject, html, text };
 }
+
+export type InviteEmailInput = { orgName: string; inviterName: string | null; role: "admin" | "member"; link: string };
+
+export function buildInviteEmail(i: InviteEmailInput): { subject: string; html: string; text: string } {
+  const who = i.inviterName?.trim() || "Alguém";
+  const subject = `${who} convidou você para a equipe de ${i.orgName} no OrçaFlow`;
+  const role = i.role === "admin" ? "administrador(a)" : "membro";
+  const text = [
+    `${subject}.`,
+    "",
+    `Você vai entrar como ${role} e poderá criar e acompanhar orçamentos da empresa.`,
+    "",
+    `Aceitar o convite: ${i.link}`,
+    "",
+    "O link vale por 7 dias. Se você não esperava este convite, pode ignorar este e-mail.",
+  ].join("\n");
+  const e = escapeHtml;
+  const html = `<!doctype html>
+<html lang="pt-BR"><body style="margin:0;background:#f4f5f7;font-family:Arial,Helvetica,sans-serif;color:#1f2a44">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:12px;border:1px solid #e3e6eb">
+<tr><td style="padding:24px 28px 8px"><h1 style="margin:0;font-size:20px;line-height:1.35">${e(subject)}</h1></td></tr>
+<tr><td style="padding:8px 28px;font-size:15px;line-height:1.5">Você vai entrar como ${e(role)} e poderá criar e acompanhar orçamentos da empresa.</td></tr>
+<tr><td style="padding:16px 28px 24px">
+<a href="${e(i.link)}" style="display:inline-block;background:#1f2a44;color:#ffffff;text-decoration:none;padding:11px 18px;border-radius:8px;font-size:14px;font-weight:bold">Aceitar convite</a>
+<p style="margin:16px 0 0;font-size:12px;color:#5b6477">O link vale por 7 dias. Se você não esperava este convite, pode ignorar este e-mail.</p>
+</td></tr>
+</table></td></tr></table>
+</body></html>`;
+  return { subject, html, text };
+}

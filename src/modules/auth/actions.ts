@@ -8,10 +8,10 @@ import { publicEnv } from "@/lib/env";
 import { fail, type ActionResult } from "@/lib/errors";
 import { forgotSchema, resetSchema, signInSchema, signUpSchema } from "./schemas";
 
-function safeNext(next: FormDataEntryValue | null): string {
+function safeNext(next: FormDataEntryValue | null, fallback = "/app"): string {
   const v = typeof next === "string" ? next : "";
   // apenas caminhos internos (evita open redirect)
-  return v.startsWith("/") && !v.startsWith("//") && !v.startsWith("/\\") ? v : "/app";
+  return v.startsWith("/") && !v.startsWith("//") && !v.startsWith("/\\") ? v : fallback;
 }
 
 async function origin() {
@@ -39,13 +39,14 @@ export async function signUp(_prev: ActionResult | null, formData: FormData): Pr
   const parsed = signUpSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fail("Confira os campos destacados.", z.flattenError(parsed.error).fieldErrors);
 
+  const next = safeNext(formData.get("next"), "/onboarding");
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
       data: { full_name: parsed.data.fullName },
-      emailRedirectTo: `${await origin()}/auth/callback?next=/onboarding`,
+      emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
   if (error) {
@@ -54,7 +55,7 @@ export async function signUp(_prev: ActionResult | null, formData: FormData): Pr
     if (error.status === 429) return fail("Muitas tentativas. Aguarde alguns minutos.");
     return fail("Não foi possível criar a conta. Tente novamente.");
   }
-  if (data.session) redirect("/onboarding");
+  if (data.session) redirect(next);
   return { ok: true, message: "Enviamos um link de confirmação para o seu e-mail." };
 }
 

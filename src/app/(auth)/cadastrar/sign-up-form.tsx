@@ -9,7 +9,7 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { useFormAction } from "@/components/forms/use-form-action";
 import { signUp } from "@/modules/auth/actions";
 
-export function SignUpForm() {
+export function SignUpForm({ next, email }: { next?: string; email?: string }) {
   const { state, onSubmit, pending, fieldErrors: fe } = useFormAction(signUp, { toastSuccess: false });
 
   if (state?.ok) {
@@ -17,7 +17,7 @@ export function SignUpForm() {
       <div className="grid gap-3 rounded-xl border p-6">
         <MailCheckIcon className="size-6 text-brand-ink" />
         <p className="font-medium">Confira seu e-mail</p>
-        <p className="text-sm text-muted-foreground">{state.message} Clique no link para ativar a conta e configurar sua empresa.</p>
+        <p className="text-sm text-muted-foreground">{state.message} {next?.startsWith("/convite/") ? "Clique no link para ativar a conta e entrar na equipe." : "Clique no link para ativar a conta e configurar sua empresa."}</p>
       </div>
     );
   }
@@ -25,11 +25,12 @@ export function SignUpForm() {
   return (
     <form onSubmit={onSubmit} className="grid gap-4" noValidate>
       <FormAlert state={state} />
+      {next && <input type="hidden" name="next" value={next} />}
       <Field label="Seu nome" error={fe?.fullName}>
         {(p) => <Input {...p} name="fullName" autoComplete="name" required className="h-9" />}
       </Field>
       <Field label="E-mail" error={fe?.email}>
-        {(p) => <Input {...p} name="email" type="email" autoComplete="email" required className="h-9" />}
+        {(p) => <Input {...p} name="email" type="email" autoComplete="email" required defaultValue={email} className="h-9" />}
       </Field>
       <Field label="Senha" error={fe?.password} hint="Mínimo de 8 caracteres.">
         {(p) => <Input {...p} name="password" type="password" autoComplete="new-password" required minLength={8} className="h-9" />}

@@ -17,7 +17,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/entrar">)
       <h1 className="text-2xl font-semibold">Entrar no OrçaFlow</h1>
       <p className="mt-1.5 mb-7 text-sm text-muted-foreground">
         Ainda não tem conta?{" "}
-        <Link href="/cadastrar" className="font-medium text-foreground underline underline-offset-4">
+        <Link href={next ? `/cadastrar?next=${encodeURIComponent(next)}` : "/cadastrar"} className="font-medium text-foreground underline underline-offset-4">
           Crie grátis
         </Link>
       </p>

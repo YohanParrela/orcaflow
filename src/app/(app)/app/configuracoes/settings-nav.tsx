@@ -8,6 +8,7 @@ const TABS = [
   { href: "/app/configuracoes", label: "Empresa" },
   { href: "/app/configuracoes/marca", label: "Identidade visual" },
   { href: "/app/configuracoes/padroes", label: "Padrões comerciais" },
+  { href: "/app/configuracoes/equipe", label: "Equipe" },
   { href: "/app/configuracoes/plano", label: "Plano e uso" },
   { href: "/app/configuracoes/conta", label: "Minha conta" },
 ];
