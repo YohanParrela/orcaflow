@@ -23,13 +23,13 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
         usage={{ used: usage.quotes, limit: ctx.plan.limits.quotes_per_month }}
         user={{ name: (ctx.user.user_metadata?.full_name as string) ?? "", email: ctx.user.email ?? "" }}
       />
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur">
           <SidebarTrigger className="-ml-1" aria-label="Alternar menu lateral" />
           <Separator orientation="vertical" className="mr-1 h-5" />
           <CommandMenu />
         </header>
-        <div className="flex-1">{children}</div>
+        <div className="min-w-0 flex-1">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );
