@@ -35,7 +35,7 @@ describe("link público", () => {
   it("anônimo vê o orçamento pelo token, sem dados internos", async () => {
     const { data, error } = await anon().rpc("get_public_quote", { p_token: token });
     expect(error).toBeNull();
-    const d = data as Record<string, any>;
+    const d = data as { state: string; quote: { total_cents: number }; items: unknown[] };
     expect(d.state).toBe("ok");
     expect(d.quote.total_cents).toBe(200000);
     expect(d.items).toHaveLength(2);
