@@ -10,7 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/with-local-db.mjs playwright test",
     "db:link": "supabase link",
     "db:push": "supabase db push",
     "db:types": "supabase gen types typescript --local --schema public > src/lib/supabase/types.ts",
@@ -19,8 +19,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:types:remote": "supabase gen types typescript --remote --schema public > src/lib/supabase/types.ts",
-    "test:integration": "vitest run --config vitest.integration.config.mts",
-    "seed:dev": "node scripts/seed-dev.mjs"
+    "test:integration": "node scripts/with-local-db.mjs vitest run --config vitest.integration.config.mts",
+    "seed:dev": "node scripts/with-local-db.mjs node scripts/seed-dev.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
