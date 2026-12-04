@@ -66,7 +66,7 @@ create table public.organizations (
   website text check (char_length(website) <= 200),
   address jsonb not null default '{}'::jsonb,
   logo_path text,
-  brand_color text not null default '#C2662D' check (brand_color ~ '^#[0-9A-Fa-f]{6}$'),
+  brand_color text not null default '#1F2A44' check (brand_color ~ '^#[0-9A-Fa-f]{6}$'),
   -- padrões comerciais: validity_days, payment_terms, commercial_terms, warranty, notes, execution_time
   defaults jsonb not null default '{"validity_days": 15}'::jsonb,
   plan_id text not null default 'free' references public.plans (id),

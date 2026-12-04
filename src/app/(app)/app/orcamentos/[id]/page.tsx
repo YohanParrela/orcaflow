@@ -68,7 +68,6 @@ export default async function QuotePage({ params }: PageProps<"/app/orcamentos/[
             messageTemplate={`Olá${firstName ? `, ${firstName}` : ""}! Segue o orçamento ${quote.code} — ${quote.title}, de ${orgName}, no valor de ${formatBRL(quote.total_cents)}.
 
 Você pode ver os detalhes, baixar o PDF e aprovar por aqui: {link}`}
-            key={timeline.activeLink?.id ?? "none"}
           />
         </div>
       </div>
