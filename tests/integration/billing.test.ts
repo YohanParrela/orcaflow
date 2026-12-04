@@ -12,6 +12,7 @@ let subId: string;
 let POST: (req: Request) => Promise<Response>;
 
 const asaasSub = `sub_${randomUUID().slice(0, 8)}`;
+const PAID_EVENT = `evt_pago_${randomUUID()}`;
 
 function hook(body: unknown, token: string | null = TOKEN) {
   const headers: Record<string, string> = { "content-type": "application/json" };
@@ -50,7 +51,7 @@ describe("webhook do Asaas", () => {
   });
 
   it("pagamento confirmado ativa o plano e avisa o dono", async () => {
-    const ev = paymentEvent("PAYMENT_RECEIVED", "2026-12-04", "evt_pago_1");
+    const ev = paymentEvent("PAYMENT_RECEIVED", "2026-12-04", PAID_EVENT);
     const res = await hook(ev);
     expect(res.status).toBe(200);
     expect((await org()).plan_id).toBe("pro");
@@ -59,7 +60,7 @@ describe("webhook do Asaas", () => {
   });
 
   it("evento repetido não é aplicado de novo", async () => {
-    const res = await hook(paymentEvent("PAYMENT_RECEIVED", "2026-12-04", "evt_pago_1"));
+    const res = await hook(paymentEvent("PAYMENT_RECEIVED", "2026-12-04", PAID_EVENT));
     expect(await res.json()).toMatchObject({ duplicate: true });
     expect(await billingNotices()).toEqual(["billing_paid"]);
   });
