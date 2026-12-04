@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OrçaFlow
 
-## Getting Started
+Plataforma SaaS para criar, enviar e acompanhar **orçamentos comerciais** com ajuda de inteligência artificial. Feita para pequenas empresas e profissionais autônomos — serralherias, vidraçarias, marcenarias, oficinas, construção e prestadores de serviço — que hoje orçam pelo WhatsApp, Word, Excel ou papel.
 
-First, run the development server:
+> O usuário descreve o serviço do seu jeito (“Portão de correr de 4 metros, material 1200 reais, mão de obra 800, prazo de 15 dias”) e recebe um orçamento estruturado, editável e profissional. A IA **não inventa preços**: o que não foi informado fica pendente. **Todas as contas são feitas pelo sistema**, em centavos inteiros.
+
+## Funcionalidades (MVP)
+
+| Área | O que já funciona |
+|---|---|
+| Conta | Cadastro, login, recuperação de senha, onboarding da empresa em 3 passos |
+| Empresa | Dados cadastrais, logotipo, cor da marca, condições comerciais padrão |
+| Clientes | CRUD, busca, CPF/CNPJ validados (opcionais), histórico de orçamentos |
+| Catálogo | Produtos e serviços com preço, unidade e categoria; filtros |
+| Orçamentos | Editor manual com totais ao vivo, desconto/acréscimo (% ou R$), numeração automática por empresa (`ORC-2026-0001`), condições, validade, duplicação, versões |
+| IA | Rascunho a partir de texto livre (DeepSeek), consulta ao catálogo, campos ausentes sinalizados, revisão obrigatória antes de salvar |
+| PDF | Documento A4 com a identidade visual da empresa (React PDF, no servidor) |
+| Link público | Token imprevisível e revogável; cliente vê, baixa o PDF, aprova, recusa ou pede alteração, sem criar conta |
+| Gestão | Tabela com busca/filtros/ordenação, Kanban com arrastar e soltar, histórico de atividades |
+| Painel | Orçamentos criados, valor em negociação, valor aprovado (≠ pagamento recebido), conversão, gráfico por período |
+| Compartilhamento | Copiar link, WhatsApp com mensagem pronta (envio sempre manual) |
+| Planos | Gratuito, Pro e Business com limites configuráveis no banco; sem cobrança real ainda |
+| LGPD | Exportação de dados (JSON), exclusão definitiva da conta, política de privacidade e termos |
+
+## Stack
+
+- **Next.js 16** (App Router, Server Components, Server Actions, Proxy) + **TypeScript** estrito
+- **Tailwind CSS 4** + **shadcn/ui** (Base UI) — tema claro/escuro, acessível
+- **Supabase** — Postgres, Auth, Storage, Row Level Security, `pg_cron`
+- **Zod** para validação compartilhada cliente/servidor
+- **DeepSeek API** (compatível com OpenAI) via servidor, atrás de uma interface de provedor
+- **@react-pdf/renderer** para PDF · **Recharts** para gráficos · **dnd-kit** para o Kanban
+- **Vitest** (unidade e integração com o banco) + **Playwright** (E2E)
+
+Detalhes de arquitetura, modelo de dados e segurança: [`docs/arquitetura.md`](docs/arquitetura.md).
+
+## Rodando localmente
+
+Pré-requisitos: Node.js 20.9+ e Docker (para o Supabase local).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local        # preencha conforme abaixo
+npm run db:start                  # sobe o Supabase local e aplica as migrations
+npm run dev                       # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run db:start` imprime a URL e as chaves locais. Copie para o `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<ANON_KEY>
+SUPABASE_SERVICE_ROLE_KEY=<SERVICE_ROLE_KEY>
+IP_HASH_SALT=<valor aleatório longo>
+LINK_TOKEN_SECRET=<valor aleatório longo>
+DEEPSEEK_API_KEY=<sua chave>        # ou AI_PROVIDER=mock para simular a IA
+PLAN_SELF_SERVICE=true              # permite trocar de plano sem cobrança (validação)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Gerar segredos: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
 
-## Learn More
+Dados de demonstração (empresa, clientes e catálogo) para o usuário definido em `E2E_EMAIL`/`E2E_PASSWORD` no `.env.local`:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run seed:dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+E-mails de confirmação/recuperação no ambiente local ficam no Mailpit: http://127.0.0.1:54324.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
+| Comando | Descrição |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm run typecheck` · `npm run lint` | Tipos e ESLint |
+| `npm test` | Testes unitários (dinheiro, cálculos, IA, tokens, formatação) |
+| `npm run test:integration` | RLS, isolamento multi-tenant, limites de plano, link público (requer `db:start`) |
+| `npm run test:e2e` | Fluxo completo no navegador (requer `db:start`; sobe o `dev` automaticamente) |
+| `npm run db:start` / `db:stop` / `db:reset` | Supabase local |
+| `npm run db:types` | Regenera `src/lib/supabase/types.ts` a partir do banco local |
+| `npm run seed:dev` | Dados de demonstração no banco local |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Passo a passo para Supabase Cloud + Vercel: [`docs/deploy.md`](docs/deploy.md).
+
+## Estrutura
+
+```
+src/
+  app/                 rotas (marketing, auth, onboarding, app, página pública /o/[token], APIs de PDF)
+  components/          UI (shadcn em ui/, layout, formulários, orçamentos, painel)
+  modules/             regras de negócio por domínio (auth, orgs, clients, catalog, quotes, ai, pdf, public-links, billing, dashboard)
+  lib/                 dinheiro, formatação pt-BR, env, clientes Supabase, erros
+supabase/migrations/   esquema, funções, RLS, storage e agendamentos
+tests/                 unit/, integration/, e2e/
+```
+
+## Roadmap
+
+- Cobrança recorrente (Stripe/Asaas/Pagar.me) ativando os planos pagos
+- Transcrição de áudio para gerar orçamentos falando (interface `Transcriber` já prevista)
+- Convites de usuários e permissões avançadas (plano Business; papéis já existem no banco)
+- Modelos de orçamento, relatórios avançados, notificações por e-mail ao receber resposta
+
+## Licença
+
+Proprietário — todos os direitos reservados.

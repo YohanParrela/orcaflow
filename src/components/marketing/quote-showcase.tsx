@@ -2,9 +2,8 @@ import { CheckIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
-  { d: "Portão de correr em metalon 4,00 × 2,10 m", q: "1", v: "R$ 1.200,00" },
+  { d: "Material para portão de correr de 4 m", q: "1", v: "R$ 1.200,00" },
   { d: "Mão de obra de fabricação e instalação", q: "1", v: "R$ 800,00" },
-  { d: "Motor deslizante 1/4 HP com 2 controles", q: "1", v: "R$ 1.150,00" },
 ];
 
 /** Ilustração do produto: o próprio documento de orçamento, aprovado pelo cliente. */
@@ -38,13 +37,13 @@ export function QuoteShowcase({ className }: { className?: string }) {
         </table>
         <div className="mt-4 flex items-end justify-between">
           <p className="text-xs text-muted-foreground">
-            Prazo: 15 dias
+            Prazo: 15 dias · instalação inclusa
             <br />
-            Pagamento: 50% entrada + 50% na entrega
+            Pagamento: <span className="rounded bg-accent px-1 text-accent-foreground">a preencher</span>
           </p>
           <p className="text-right">
             <span className="block text-xs text-muted-foreground">Total</span>
-            <span className="font-heading text-xl font-semibold">R$ 3.150,00</span>
+            <span className="font-heading text-xl font-semibold">R$ 2.000,00</span>
           </p>
         </div>
       </div>

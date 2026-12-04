@@ -47,7 +47,7 @@ export default async function PublicQuotePage({ params }: PageProps<"/o/[token]"
       <ViewTracker token={token} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <QuoteDocument data={doc} />
-        <aside className="grid content-start gap-4 lg:sticky lg:top-6">
+        <aside className="order-first grid content-start gap-4 lg:sticky lg:top-6 lg:order-none">
           <div className="rounded-xl border bg-card p-5">
             <p className="text-sm text-muted-foreground">Total do orçamento</p>
             <p className="font-heading text-3xl font-semibold">{formatBRL(doc.quote.total_cents)}</p>

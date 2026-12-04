@@ -62,7 +62,20 @@ export function QuoteDocument({ data, className }: { data: QuoteDocumentData; cl
           {quote.description && <p className="mt-2 text-sm whitespace-pre-line text-muted-foreground">{quote.description}</p>}
         </div>
 
-        <div className="-mx-6 overflow-x-auto sm:-mx-8">
+        <ul className="-mx-6 divide-y border-y text-sm sm:hidden">
+          {items.map((item, i) => (
+            <li key={i} className="px-6 py-3">
+              <p className="whitespace-pre-line">{item.description}</p>
+              <p className="mt-1 flex justify-between gap-3 text-muted-foreground">
+                <span>
+                  {formatQuantity(item.quantity_milli)} {item.unit} × {formatBRL(item.unit_price_cents)}
+                </span>
+                <span className="font-medium text-foreground">{formatBRL(item.total_cents)}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+        <div className="-mx-6 hidden overflow-x-auto sm:-mx-8 sm:block">
           <table className="w-full min-w-[34rem] text-sm">
             <thead>
               <tr className="border-y bg-muted/40 text-xs text-muted-foreground">

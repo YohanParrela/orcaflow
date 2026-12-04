@@ -1,0 +1,63 @@
+import type { Metadata } from "next";
+import { site } from "@/lib/site";
+import { LegalPage } from "../legal";
+
+export const metadata: Metadata = { title: "Política de privacidade" };
+
+export default function PrivacyPage() {
+  const contact = site.supportEmail ? <a className="underline" href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> : "os canais de contato informados no site";
+  return (
+    <LegalPage title="Política de privacidade">
+      <p>Última atualização: {site.updatedAt}. Esta política explica como o {site.operator} trata dados pessoais, em conformidade com a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+
+      <h2>Papéis</h2>
+      <p>
+        Para os dados da sua conta, o {site.operator} é <strong>controlador</strong>. Para os dados dos seus clientes que você cadastra nos orçamentos,
+        você (a empresa usuária) é o controlador e o {site.operator} atua como <strong>operador</strong>, tratando esses dados apenas para prestar o serviço.
+      </p>
+
+      <h2>Dados que tratamos</h2>
+      <ul>
+        <li>Conta: nome, e-mail e senha (armazenada de forma criptografada pelo provedor de autenticação).</li>
+        <li>Empresa: dados cadastrais, logotipo e preferências comerciais que você informar.</li>
+        <li>Clientes, catálogo e orçamentos que você cadastrar. CPF/CNPJ e endereço são opcionais.</li>
+        <li>Respostas a orçamentos: nome informado pelo cliente, mensagem, data e hora, navegador e um identificador do IP anonimizado por hash.</li>
+        <li>Registros técnicos necessários para segurança e prevenção de abuso.</li>
+      </ul>
+
+      <h2>Finalidades e bases legais</h2>
+      <ul>
+        <li>Prestar o serviço contratado (execução de contrato).</li>
+        <li>Garantir a segurança da plataforma e prevenir fraudes (legítimo interesse).</li>
+        <li>Cumprir obrigações legais e regulatórias.</li>
+      </ul>
+
+      <h2>Inteligência artificial</h2>
+      <p>
+        Quando você usa a geração com IA, o texto digitado e nomes de itens do seu catálogo são enviados ao provedor de IA (DeepSeek) apenas para montar o rascunho.
+        Evite incluir dados pessoais sensíveis nessas descrições. O resultado é sempre revisado por você antes de ser salvo.
+      </p>
+
+      <h2>Compartilhamento</h2>
+      <p>
+        Usamos provedores de infraestrutura (hospedagem, banco de dados, autenticação e IA) que tratam dados em nosso nome. Não vendemos dados pessoais.
+        O link público de um orçamento mostra apenas o que está no orçamento; ele pode ser desativado a qualquer momento por você.
+      </p>
+
+      <h2>Segurança</h2>
+      <p>
+        Os dados de cada empresa são isolados no banco por regras de acesso por linha. Links públicos usam tokens aleatórios de 256 bits, armazenados apenas como hash.
+        As comunicações são criptografadas (HTTPS).
+      </p>
+
+      <h2>Retenção</h2>
+      <p>Mantemos os dados enquanto sua conta estiver ativa. Ao excluir a conta, os dados da empresa são apagados definitivamente, salvo obrigação legal de guarda.</p>
+
+      <h2>Seus direitos</h2>
+      <p>
+        Você pode acessar, corrigir, exportar (em Configurações → Minha conta → Exportar meus dados) e excluir seus dados (Excluir minha conta) diretamente no sistema.
+        Para outras solicitações ou para falar com o encarregado de dados, use {contact}.
+      </p>
+    </LegalPage>
+  );
+}

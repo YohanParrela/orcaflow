@@ -36,7 +36,7 @@ export async function respondToQuote(_prev: ActionResult | null, formData: FormD
   if (error) return fail(friendlyDbError(error));
   revalidatePath(`/o/${token}`);
   const msg = {
-    approved: "Orçamento aprovado. A empresa foi avisada e entrará em contato.",
+    approved: "Aprovação registrada. A empresa já pode ver sua resposta.",
     rejected: "Resposta registrada. Obrigado por avisar.",
     changes_requested: "Pedido de alteração enviado. A empresa vai revisar o orçamento.",
   }[action];
