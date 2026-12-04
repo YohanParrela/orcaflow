@@ -1,4 +1,8 @@
 import { cookies } from "next/headers";
+import Link from "next/link";
+import { AlertTriangleIcon } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { formatDate } from "@/lib/format";
 import { redirect } from "next/navigation";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
@@ -14,6 +18,11 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
   if (!ctx.org.onboarded_at) redirect("/onboarding");
   const usage = await getUsage(ctx.org.id);
   const defaultOpen = (await cookies()).get("sidebar_state")?.value !== "false";
+  // RLS: só o dono lê a assinatura, então só ele vê o aviso de atraso
+  const { data: overdue } =
+    ctx.role === "owner"
+      ? await (await createClient()).from("subscriptions").select("grace_until").eq("organization_id", ctx.org.id).eq("status", "past_due").maybeSingle()
+      : { data: null };
 
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
@@ -33,6 +42,17 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
             <NotificationBell />
           </div>
         </header>
+        {overdue && (
+          <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-warning/15 px-4 py-2 text-sm">
+            <AlertTriangleIcon className="size-4 shrink-0 text-[color-mix(in_oklch,var(--warning),var(--foreground)_45%)]" />
+            <span>
+              Mensalidade em atraso. Seu plano continua até {formatDate(overdue.grace_until)}; depois a empresa volta ao Gratuito.
+            </span>
+            <Link href="/app/configuracoes/plano" className="font-medium underline underline-offset-2">
+              Ver fatura
+            </Link>
+          </div>
+        )}
         <div className="min-w-0 flex-1">{children}</div>
       </SidebarInset>
     </SidebarProvider>

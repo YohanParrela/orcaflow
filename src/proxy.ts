@@ -8,6 +8,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Ignora estáticos, imagens, a página pública do orçamento e as APIs públicas.
-    "/((?!_next/static|_next/image|favicon.ico|o/|api/public/|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|o/|api/public/|api/webhooks/|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

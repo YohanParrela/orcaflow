@@ -15,6 +15,10 @@ const serverSchema = z.object({
   // E-mails de aviso (Resend). Sem a chave, os avisos ficam só no sino do app.
   RESEND_API_KEY: z.string().min(10).optional(),
   EMAIL_FROM: z.string().default("OrçaFlow <onboarding@resend.dev>"),
+  // Cobrança (Asaas). Sem a chave, a contratação online fica desativada.
+  ASAAS_API_KEY: z.string().min(20).optional(),
+  ASAAS_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
+  ASAAS_WEBHOOK_TOKEN: z.string().min(32).optional(),
 });
 
 export const serverEnv = serverSchema.parse({
@@ -27,4 +31,7 @@ export const serverEnv = serverSchema.parse({
   LINK_TOKEN_SECRET: process.env.LINK_TOKEN_SECRET || undefined,
   RESEND_API_KEY: process.env.RESEND_API_KEY || undefined,
   EMAIL_FROM: process.env.EMAIL_FROM || undefined,
+  ASAAS_API_KEY: process.env.ASAAS_API_KEY || undefined,
+  ASAAS_ENV: process.env.ASAAS_ENV || undefined,
+  ASAAS_WEBHOOK_TOKEN: process.env.ASAAS_WEBHOOK_TOKEN || undefined,
 });
