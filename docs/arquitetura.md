@@ -25,14 +25,17 @@ O cache de componentes do Next 16 (`cacheComponents`) está desligado: quase tud
 ## Multi-tenant e segurança
 
 - Toda tabela de negócio tem `organization_id`. RLS usa `is_org_member()` / `has_org_role()` (funções `security definer` com `search_path` vazio).
-- Privilégios por coluna impedem que usuários alterem plano, número/código do orçamento ou empresa de um registro.
-- Usuários anônimos não têm acesso a nenhuma tabela; a página pública usa apenas `get_public_quote`, `mark_public_quote_viewed` e `respond_public_quote`.
+- Privilégios por coluna impedem que usuários alterem plano ou empresa de um registro. **Orçamentos e itens só mudam por RPC** (`save_quote`, `duplicate_quote`, `set_quote_status`, `create_public_link`…): o banco confere totais (CHECK), regras de transição de status, e que cliente e itens de catálogo são da mesma empresa. Excluir orçamento continua direto, só para dono/admin.
+- As roles da API (`anon`, `authenticated`) não têm TRUNCATE, TRIGGER nem REFERENCES em nenhuma tabela (TRUNCATE ignora RLS).
+- Usuários anônimos não têm acesso a nenhuma tabela; a página pública lê com `get_public_quote`. Visualização e resposta do cliente (`mark_public_quote_viewed`, `respond_public_quote`) só são chamáveis pela service role, a partir das actions do servidor: o hash do IP e o navegador gravados como evidência vêm do servidor, e a resposta informa a **versão** que a página mostrou (se a empresa editou depois, é recusada).
 - **Links públicos:** token de 256 bits gerado no servidor (Node `crypto`). O banco guarda o **hash SHA-256** (busca) e uma cópia **cifrada com AES-256-GCM** (para o dono poder copiar o link de novo); a chave (`LINK_TOKEN_SECRET`) só existe no servidor. Links são revogáveis e regenerar invalida os anteriores.
 - A visualização é registrada pelo navegador (não por robôs que geram prévia de links no WhatsApp).
 - IP de quem responde é guardado apenas como hash com sal.
 - **Rate limiting** em Postgres (janela fixa): por token nas rotas públicas e por usuário na IA. Supabase Auth aplica seus próprios limites a login/cadastro.
 - Service role usada apenas no servidor, em ações já autorizadas: exclusão de conta, cobrança (webhook e ações do dono), e-mails de aviso e troca de plano em modo de validação.
-- Cabeçalhos: `X-Frame-Options: DENY`, `nosniff`, HSTS, `Referrer-Policy` (e `no-referrer` + `noindex` em `/o/*`).
+- Cabeçalhos: Content-Security-Policy (sem nonce: só o próprio site e o Supabase, `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `nosniff`, HSTS, `Referrer-Policy` (e `no-referrer` + `noindex` em `/o/*`).
+- Redirecionamento depois de login/cadastro/links de e-mail só para caminhos internos (`src/lib/safe-next.ts`); os links enviados por e-mail usam `NEXT_PUBLIC_APP_URL`, nunca o header `Host`.
+- Em produção (`VERCEL_ENV=production`) o servidor não sobe se `IP_HASH_SALT` ou `LINK_TOKEN_SECRET` estiverem no valor padrão.
 
 ## Modelo de dados (resumo)
 
@@ -50,7 +53,7 @@ O cache de componentes do Next 16 (`cacheComponents`) está desligado: quase tud
 | `subscriptions`, `billing_events` | Assinatura Asaas da empresa (só o dono lê) e eventos recebidos (idempotência) |
 | `invitations` | Convites de equipe (só o hash do token) |
 
-Status: `draft → sent → viewed → (awaiting_response) → approved | rejected | changes_requested`, e `expired` por validade (cron diário + verificação sob demanda). Editar um orçamento aprovado/recusado cria a versão seguinte em rascunho; a anterior fica em `quote_versions`.
+Status: `draft → sent → viewed → (awaiting_response) → approved | rejected | changes_requested`, e `expired` por validade (cron diário + verificação sob demanda). Editar um orçamento aprovado/recusado/com alteração pedida/vencido cria a versão seguinte em rascunho; editar um orçamento enviado (ainda sem resposta) cria a versão seguinte no mesmo status, e o link continua valendo. A anterior fica em `quote_versions` (`superseded`). Pedido de alteração também vence pela validade, e o cliente faz um pedido de alteração por versão. Depois de enviado, o orçamento não troca de cliente (para outra pessoa, duplique).
 
 ## Inteligência artificial
 
@@ -72,7 +75,8 @@ Limites: cota mensal por plano (`consume_ai_request`) e rate limit por usuário.
 
 - Assinatura mensal com fatura (`billingType: UNDEFINED`: o cliente escolhe Pix, boleto ou cartão na página do Asaas; o OrçaFlow nunca vê dados de cartão). Código em `src/modules/billing/`.
 - `organizations.plan_id` é o **plano efetivo** (o que os limites usam). Só o servidor altera: webhook, troca de plano e o job diário `apply_billing_downgrades`.
-- Regras em `src/modules/billing/state.ts` (função pura, testada): pagamento confirmado ativa e estende o período; atraso dá **7 dias de tolerância**; estorno rebaixa; cancelamento mantém o plano até o fim do período pago; cancelar uma assinatura nunca paga não muda o plano.
+- Regras em `src/modules/billing/state.ts` (função pura, testada): pagamento confirmado ativa e estende o período **só se o valor pago cobrir `subscriptions.price_cents`** (abaixo disso, nada muda e o evento fica com `error` para conferência); atraso dá **7 dias de tolerância**; estorno rebaixa; cancelamento mantém até o fim do período o plano **pago** (`paid_plan_id`), não o recém-escolhido; cancelar uma assinatura nunca paga não muda o plano.
+- Trocar de plano (`changePlan`) vale na hora e não cobra diferença; com fatura em atraso, é recusado. Excluir a conta cancela a assinatura no Asaas antes de apagar a empresa.
 - Webhook `/api/webhooks/asaas`: compara o header `asaas-access-token` em tempo constante, grava o evento em `billing_events` (id único = idempotência) e aplica tudo numa transação (`apply_billing_state`). Erro de banco responde 500 para o Asaas tentar de novo.
 - Sem `ASAAS_API_KEY`, a contratação fica desligada (ou em modo de validação com `PLAN_SELF_SERVICE=true`, só para desenvolvimento).
 
@@ -86,10 +90,10 @@ Limites: cota mensal por plano (`consume_ai_request`) e rate limit por usuário.
 
 - **Local:** Supabase no Docker (`npm run db:start`) e IA simulada opcional (`AI_PROVIDER=mock`, ignorado em produção). Testes de integração e E2E sempre usam o banco local (`scripts/with-local-db.mjs`).
 - **Produção:** Supabase Cloud + Vercel (deploy manual pela CLI) + Asaas de produção.
-- **Não há ambiente de homologação.** Mudanças vão do local direto para produção; por isso ações em produção exigem confirmação (ver `CLAUDE.md`).
+- **Staging:** Supabase separado + Preview da Vercel (ver `docs/deploy.md`). Migrations e deploys vão primeiro para lá; produção exige confirmação (ver `CLAUDE.md`).
 
 ## Testes
 
 - `tests/unit` — dinheiro, cálculos, payload do orçamento, pós-processamento e chamada da IA (provedor simulado), tokens, formatação, textos e e-mails dos avisos, regras de cobrança.
-- `tests/integration` — contra o Supabase local: isolamento entre empresas, anônimo sem acesso, limites de plano, numeração, link público e versionamento, avisos, webhook do Asaas, convites e permissões da equipe.
+- `tests/integration` — contra o Supabase local: isolamento entre empresas, anônimo sem acesso, limites de plano, numeração, link público e versionamento, avisos, webhook do Asaas, convites e permissões da equipe, e a regressão da auditoria de segurança (`security.test.ts`).
 - `tests/e2e` — Playwright (build próprio na porta 3100): cadastro → orçamento → link → aprovação → avisos → painel → revogação; convite de equipe de ponta a ponta.
