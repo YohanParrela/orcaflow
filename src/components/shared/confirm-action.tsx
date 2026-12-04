@@ -22,12 +22,14 @@ type Props = {
   description: string;
   confirmLabel: string;
   destructive?: boolean;
+  /** Texto do botão que fecha sem fazer nada (padrão: "Cancelar"). */
+  cancelLabel?: string;
   action: () => Promise<ActionResult<unknown>>;
   onDone?: () => void;
 };
 
 /** Confirmação para ações irreversíveis, com feedback por toast. */
-export function ConfirmAction({ trigger, title, description, confirmLabel, destructive = true, action, onDone }: Props) {
+export function ConfirmAction({ trigger, title, description, confirmLabel, cancelLabel = "Cancelar", destructive = true, action, onDone }: Props) {
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   return (
@@ -39,7 +41,7 @@ export function ConfirmAction({ trigger, title, description, confirmLabel, destr
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{cancelLabel}</AlertDialogCancel>
           <Button
             variant={destructive ? "destructive" : "default"}
             disabled={pending}

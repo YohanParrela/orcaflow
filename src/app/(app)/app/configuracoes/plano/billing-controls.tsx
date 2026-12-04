@@ -98,7 +98,8 @@ export function CancelSubscriptionButton({ until }: { until: string | null }) {
           ? `Não haverá novas cobranças. Seu plano continua até ${until}; depois a empresa volta ao plano Gratuito. Nenhum dado é apagado.`
           : "Não haverá novas cobranças e a fatura em aberto será cancelada. A empresa continua no plano Gratuito. Nenhum dado é apagado."
       }
-      confirmLabel="Cancelar assinatura"
+      confirmLabel="Sim, cancelar assinatura"
+      cancelLabel="Manter assinatura"
       action={cancelSubscription}
     />
   );
