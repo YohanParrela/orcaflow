@@ -224,7 +224,10 @@ create table public.quote_public_links (
   id uuid primary key default gen_random_uuid(),
   quote_id uuid not null references public.quotes (id) on delete cascade,
   organization_id uuid not null references public.organizations (id) on delete cascade,
-  token_hash text not null unique,
+  token_hash text not null unique check (token_hash ~ '^[0-9a-f]{64}$'),
+  -- token cifrado (AES-256-GCM) com chave que só existe no servidor da aplicação;
+  -- permite ao dono copiar o link de novo sem guardar o token em texto puro.
+  token_ciphertext text,
   created_by uuid default auth.uid() references auth.users (id) on delete set null,
   created_at timestamptz not null default now(),
   revoked_at timestamptz,

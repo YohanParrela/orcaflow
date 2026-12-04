@@ -8,6 +8,8 @@ const serverSchema = z.object({
   DEEPSEEK_BASE_URL: z.url().default("https://api.deepseek.com"),
   DEEPSEEK_MODEL: z.string().default("deepseek-chat"),
   IP_HASH_SALT: z.string().min(16).default("orcaflow-dev-salt-change-me"),
+  // Segredo para cifrar os tokens dos links públicos (mín. 32 caracteres).
+  LINK_TOKEN_SECRET: z.string().min(32).default("orcaflow-dev-link-secret-change-me-please"),
   // Modo de validação comercial: permite trocar de plano sem cobrança.
   PLAN_SELF_SERVICE: z.enum(["true", "false"]).default("false"),
 });
@@ -19,4 +21,5 @@ export const serverEnv = serverSchema.parse({
   DEEPSEEK_MODEL: process.env.DEEPSEEK_MODEL || undefined,
   IP_HASH_SALT: process.env.IP_HASH_SALT || undefined,
   PLAN_SELF_SERVICE: process.env.PLAN_SELF_SERVICE || undefined,
+  LINK_TOKEN_SECRET: process.env.LINK_TOKEN_SECRET || undefined,
 });

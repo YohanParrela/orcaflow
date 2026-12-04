@@ -239,14 +239,14 @@ isOneToOne: false
                   ]
                 },"quote_public_links": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"id": string,"last_viewed_at": string | null,"organization_id": string,"quote_id": string,"revoked_at": string | null,"token_hash": string,"view_count": number
+                    "created_at": string,"created_by": string | null,"id": string,"last_viewed_at": string | null,"organization_id": string,"quote_id": string,"revoked_at": string | null,"token_ciphertext": string | null,"token_hash": string,"view_count": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"last_viewed_at"?: string | null,"organization_id": string,"quote_id": string,"revoked_at"?: string | null,"token_hash": string,"view_count"?: number
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"last_viewed_at"?: string | null,"organization_id": string,"quote_id": string,"revoked_at"?: string | null,"token_ciphertext"?: string | null,"token_hash": string,"view_count"?: number
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"last_viewed_at"?: string | null,"organization_id"?: string,"quote_id"?: string,"revoked_at"?: string | null,"token_hash"?: string,"view_count"?: number
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"last_viewed_at"?: string | null,"organization_id"?: string,"quote_id"?: string,"revoked_at"?: string | null,"token_ciphertext"?: string | null,"token_hash"?: string,"view_count"?: number
                   }
                   Relationships: [
                     {
@@ -391,7 +391,7 @@ isOneToOne: false
 { Args: { "p_name": string,"p_trade_name"?: string }; Returns: string
                            },
 "create_public_link":
-{ Args: { "p_quote_id": string }; Returns: string
+{ Args: { "p_quote_id": string,"p_token_ciphertext": string,"p_token_hash": string }; Returns: undefined
                            },
 "create_quote_revision":
 { Args: { "p_quote_id": string }; Returns: number
@@ -444,6 +444,7 @@ isOneToOne: false
 "organization_id": string,
 "quote_id": string,
 "revoked_at": string | null,
+"token_ciphertext": string | null,
 "token_hash": string,
 "view_count": number
             }

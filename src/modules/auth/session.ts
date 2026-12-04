@@ -26,7 +26,8 @@ export const getUser = cache(async () => {
 
 export async function requireUser() {
   const user = await getUser();
-  if (!user) redirect("/entrar");
+  // sessão ausente ou inválida: limpa cookies antes de ir ao login (evita loop com o proxy)
+  if (!user) redirect("/auth/sair");
   return user;
 }
 

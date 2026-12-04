@@ -19,7 +19,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:types:remote": "supabase gen types typescript --linked --schema public > src/lib/supabase/types.ts",
-    "test:integration": "vitest run --config vitest.integration.config.mts"
+    "test:integration": "vitest run --config vitest.integration.config.mts",
+    "seed:dev": "node scripts/seed-dev.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

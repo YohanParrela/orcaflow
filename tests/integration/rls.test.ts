@@ -46,7 +46,7 @@ describe("isolamento multi-tenant (RLS)", () => {
   });
 
   it("empresa B não consegue gerar link público de orçamento da A", async () => {
-    const { error } = await b.client.rpc("create_public_link", { p_quote_id: quoteA });
+    const { error } = await b.client.rpc("create_public_link", { p_quote_id: quoteA, p_token_hash: "a".repeat(64), p_token_ciphertext: "x" });
     expect(error).not.toBeNull();
   });
 

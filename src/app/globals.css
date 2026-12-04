@@ -182,3 +182,15 @@
   background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
   opacity: 0.6;
 }
+
+/* Documento do orçamento: sempre "papel" claro, mesmo no modo escuro. */
+.paper {
+  color-scheme: light;
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.015 260);
+  --foreground: oklch(0.2 0.015 260);
+  --muted: oklch(0.965 0.005 255);
+  --muted-foreground: oklch(0.5 0.018 260);
+  --border: oklch(0.915 0.007 255);
+  color: var(--foreground);
+}

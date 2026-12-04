@@ -37,3 +37,14 @@ export const baseItems = [
   { description: "Material", quantity_milli: 1000, unit_price_cents: 120000, total_cents: 120000, kind: "product" },
   { description: "Mão de obra", quantity_milli: 1000, unit_price_cents: 80000, total_cents: 80000, kind: "service" },
 ];
+
+import { createHash, randomBytes } from "node:crypto";
+
+/** Simula o servidor da aplicação: gera token, envia hash ao banco. */
+export async function createLink(client: SupabaseClient<Database>, quoteId: string) {
+  const token = randomBytes(32).toString("base64url");
+  const hash = createHash("sha256").update(token).digest("hex");
+  const { error } = await client.rpc("create_public_link", { p_quote_id: quoteId, p_token_hash: hash, p_token_ciphertext: "x" });
+  if (error) throw error;
+  return token;
+}

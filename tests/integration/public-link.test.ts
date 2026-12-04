@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { anon, baseItems, baseQuote, createUserWithOrg } from "./helpers";
+import { anon, baseItems, baseQuote, createLink, createUserWithOrg } from "./helpers";
 
 type Ctx = Awaited<ReturnType<typeof createUserWithOrg>>;
 let a: Ctx;
@@ -13,9 +13,7 @@ beforeAll(async () => {
     p_data: { ...baseQuote, client_snapshot: { name: "Maria" } }, p_items: baseItems,
   });
   quoteId = data as string;
-  const link = await a.client.rpc("create_public_link", { p_quote_id: quoteId });
-  if (link.error) throw link.error;
-  token = link.data as string;
+  token = await createLink(a.client, quoteId);
 });
 
 describe("link público", () => {

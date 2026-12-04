@@ -290,14 +290,17 @@ returns text language sql immutable set search_path = '' as $$
   select encode(extensions.digest(convert_to(p_token, 'UTF8'), 'sha256'), 'hex');
 $$;
 
--- Gera um novo link (revoga os anteriores) e marca o orçamento como enviado.
--- O token em texto puro só existe neste retorno; o banco guarda apenas o hash.
-create or replace function public.create_public_link(p_quote_id uuid)
-returns text language plpgsql security definer set search_path = '' as $$
+-- Registra um novo link (revoga os anteriores) e marca o orçamento como enviado.
+-- O token é gerado no servidor da aplicação; o banco recebe só o hash SHA-256
+-- (para busca) e o token cifrado (para o dono poder copiar o link de novo).
+create or replace function public.create_public_link(p_quote_id uuid, p_token_hash text, p_token_ciphertext text)
+returns void language plpgsql security definer set search_path = '' as $$
 declare
   v_q public.quotes;
-  v_token text;
 begin
+  if p_token_hash !~ '^[0-9a-f]{64}$' then
+    raise exception 'INVALID_TOKEN' using errcode = 'P0001';
+  end if;
   select * into v_q from public.quotes where id = p_quote_id for update;
   if not found or not public.is_org_member(v_q.organization_id) then
     raise exception 'NOT_FOUND' using errcode = 'P0002';
@@ -309,9 +312,8 @@ begin
   update public.quote_public_links set revoked_at = now()
     where quote_id = v_q.id and revoked_at is null;
 
-  v_token := translate(encode(extensions.gen_random_bytes(32), 'base64'), '+/=', '-_');
-  insert into public.quote_public_links (quote_id, organization_id, token_hash)
-    values (v_q.id, v_q.organization_id, public.hash_token(v_token));
+  insert into public.quote_public_links (quote_id, organization_id, token_hash, token_ciphertext)
+    values (v_q.id, v_q.organization_id, p_token_hash, left(p_token_ciphertext, 500));
 
   update public.quotes set
     status = case
@@ -323,7 +325,6 @@ begin
 
   insert into public.quote_activities (quote_id, organization_id, event)
     values (v_q.id, v_q.organization_id, 'link_created');
-  return v_token;
 end $$;
 
 create or replace function public.revoke_public_links(p_quote_id uuid)
