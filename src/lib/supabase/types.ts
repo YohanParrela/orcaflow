@@ -105,6 +105,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"invitations": {
+                  Row: {
+                    "accepted_at": string | null,"accepted_by": string | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"organization_id": string,"revoked_at": string | null,"role": Database["public"]['Enums']["member_role"],"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"email": string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"organization_id": string,"revoked_at"?: string | null,"role": Database["public"]['Enums']["member_role"],"token_hash": string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"created_at"?: string,"email"?: string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"organization_id"?: string,"revoked_at"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invitations_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"memberships": {
                   Row: {
                     "created_at": string,"organization_id": string,"role": Database["public"]['Enums']["member_role"],"user_id": string
@@ -447,7 +467,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "apply_billing_downgrades":
+            "accept_invitation":
+{ Args: { "p_token_hash": string }; Returns: string
+                           },
+"apply_billing_downgrades":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "apply_billing_state":
@@ -458,6 +481,9 @@ isOneToOne: false
                            },
 "consume_ai_request":
 { Args: { "p_org": string }; Returns: Json
+                           },
+"create_invitation":
+{ Args: { "p_email": string,"p_role": Database["public"]['Enums']["member_role"],"p_token_hash": string }; Returns: string
                            },
 "create_organization":
 { Args: { "p_name": string,"p_trade_name"?: string }; Returns: string
@@ -483,6 +509,9 @@ isOneToOne: false
 "expire_overdue_quotes":
 { Args: { "p_quote_id"?: string }; Returns: number
                            },
+"get_invitation":
+{ Args: { "p_token_hash": string }; Returns: Json
+                           },
 "get_public_quote":
 { Args: { "p_token": string }; Returns: Json
                            },
@@ -501,11 +530,27 @@ isOneToOne: false
 "mark_public_quote_viewed":
 { Args: { "p_token": string }; Returns: undefined
                            },
+"my_membership":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,
+"organization_id": string,
+"role": Database["public"]['Enums']["member_role"],
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "memberships"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "plan_limit":
 { Args: { "p_key": string,"p_org": string }; Returns: number
                            },
 "quote_snapshot":
 { Args: { "p_quote_id": string }; Returns: Json
+                           },
+"remove_member":
+{ Args: { "p_user": string }; Returns: undefined
                            },
 "resolve_public_link":
 { Args: { "p_token": string }; Returns: {
@@ -529,11 +574,25 @@ isOneToOne: false
 "respond_public_quote":
 { Args: { "p_action": Database["public"]['Enums']["response_action"],"p_ip_hash"?: string,"p_message": string,"p_name": string,"p_token": string,"p_user_agent"?: string }; Returns: Json
                            },
+"revoke_invitation":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "revoke_public_links":
 { Args: { "p_quote_id": string }; Returns: undefined
                            },
 "save_quote":
 { Args: { "p_data": Json,"p_items": Json,"p_org": string,"p_quote_id": string }; Returns: string
+                           },
+"team_members":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "email": string,"full_name": string,"joined_at": string,"role": Database["public"]['Enums']["member_role"],"user_id": string
+            }[]
+                           },
+"team_seats_used":
+{ Args: { "p_org": string }; Returns: number
+                           },
+"update_member_role":
+{ Args: { "p_role": Database["public"]['Enums']["member_role"],"p_user": string }; Returns: undefined
                            }
           }
           Enums: {

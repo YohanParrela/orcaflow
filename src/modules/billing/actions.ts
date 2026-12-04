@@ -204,10 +204,10 @@ export async function listInvoices(): Promise<Invoice[]> {
     .sort((a, b) => b.dueDate.localeCompare(a.dueDate));
 }
 
-/** Convites pendentes contam no limite de usuários (tabela criada na etapa de equipe). */
+/** Convites pendentes contam no limite de usuários. */
 async function countActiveInvitations(orgId: string): Promise<number> {
   const { count, error } = await createAdminClient()
-    .from("invitations" as never)
+    .from("invitations")
     .select("id", { count: "exact", head: true })
     .eq("organization_id", orgId)
     .is("accepted_at", null)
