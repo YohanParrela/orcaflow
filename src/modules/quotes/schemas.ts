@@ -16,7 +16,7 @@ const isoDate = z
   .nullish()
   .transform((v) => v || null);
 
-export const editorItemSchema = z.object({
+const editorItemSchema = z.object({
   catalog_item_id: z.uuid().nullish(),
   kind: z.enum(["product", "service"]).default("service"),
   description: z.string().trim().min(1, "Descreva o item.").max(1000),
@@ -27,7 +27,7 @@ export const editorItemSchema = z.object({
   unit_price: z.string().trim(),
 });
 
-export const adjustmentInputSchema = z
+const adjustmentInputSchema = z
   .object({ type: z.enum(["percent", "amount"]), value: z.string().trim() })
   .nullish();
 

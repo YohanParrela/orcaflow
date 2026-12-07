@@ -24,9 +24,6 @@ export const STATUS_LABEL: Record<QuoteStatus, string> = {
   expired: "Expirado",
 };
 
-/** Orçamentos "em negociação": enviados e ainda sem decisão final. */
-export const OPEN_STATUSES: QuoteStatus[] = ["sent", "viewed", "awaiting_response", "changes_requested"];
-
 /**
  * Mudanças manuais permitidas (ex.: arrastar no Kanban).
  * Aprovação/recusa manuais cobrem respostas recebidas por telefone ou pessoalmente.

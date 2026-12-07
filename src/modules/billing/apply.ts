@@ -6,7 +6,7 @@ import { applyEvent, type AsaasEvent, type PaidPlan, type SubState, type SubStat
 
 export type SubscriptionRow = Database["public"]["Tables"]["subscriptions"]["Row"];
 
-export const toState = (row: SubscriptionRow): SubState => ({
+const toState = (row: SubscriptionRow): SubState => ({
   status: row.status as SubStatus,
   planId: row.plan_id as PaidPlan,
   priceCents: row.price_cents,

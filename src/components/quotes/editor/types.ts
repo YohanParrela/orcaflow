@@ -32,7 +32,7 @@ export type EditorState = {
 };
 
 let counter = 0;
-export function newKey() {
+function newKey() {
   counter += 1;
   return `i${Date.now().toString(36)}${counter}`;
 }

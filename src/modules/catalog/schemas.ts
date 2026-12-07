@@ -3,7 +3,7 @@ import { parseMoneyToCents } from "@/lib/money";
 
 export const UNITS = ["un", "m", "m²", "m³", "kg", "h", "dia", "serviço", "par", "cx", "l", "pç", "vb"] as const;
 
-export const moneyField = z
+const moneyField = z
   .string()
   .trim()
   .transform((v, ctx) => {

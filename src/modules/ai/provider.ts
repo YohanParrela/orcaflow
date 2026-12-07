@@ -24,7 +24,7 @@ export class AiProviderError extends Error {
   }
 }
 
-export const deepseek: LlmProvider = {
+const deepseek: LlmProvider = {
   name: "deepseek",
   isConfigured: () => Boolean(serverEnv.DEEPSEEK_API_KEY),
   async completeJson(system, user, opts) {
@@ -59,7 +59,7 @@ export const deepseek: LlmProvider = {
  * Provedor simulado para desenvolvimento e testes E2E (AI_PROVIDER=mock).
  * Nunca é usado em produção. Monta itens a partir de trechos "descrição + valor".
  */
-export const mockProvider: LlmProvider = {
+const mockProvider: LlmProvider = {
   name: "mock",
   isConfigured: () => process.env.NODE_ENV !== "production",
   async completeJson(_system, user) {

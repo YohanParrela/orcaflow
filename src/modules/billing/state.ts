@@ -3,7 +3,7 @@
  * Função pura (sem banco nem rede) para ser testada isoladamente.
  */
 
-export const GRACE_DAYS = 7;
+const GRACE_DAYS = 7;
 
 export type PaidPlan = "pro" | "business";
 export type SubStatus = "pending" | "active" | "past_due" | "canceled";
