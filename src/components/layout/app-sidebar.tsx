@@ -3,8 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { LogOutIcon, MonitorIcon, MoonIcon, PlusIcon, SunIcon, ChevronsUpDownIcon } from "lucide-react";
+import { LifeBuoyIcon, LogOutIcon, MonitorIcon, MoonIcon, PlusIcon, SunIcon, ChevronsUpDownIcon } from "lucide-react";
 import { useTheme } from "next-themes";
+import { site } from "@/lib/site";
 import {
   Sidebar,
   SidebarContent,
@@ -123,6 +124,14 @@ export function AppSidebar({ orgName, logo, planName, usage, user }: Props) {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+              {site.supportEmail && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton render={<a href={`mailto:${site.supportEmail}?subject=${encodeURIComponent("Ajuda com o OrçaFlow")}`} />} tooltip="Ajuda">
+                    <LifeBuoyIcon />
+                    <span>Ajuda</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
