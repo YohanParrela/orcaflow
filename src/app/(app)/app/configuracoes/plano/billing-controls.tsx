@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { ExternalLinkIcon } from "lucide-react";
+import { useState, useTransition } from "react";
+import { ExternalLinkIcon, Loader2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field } from "@/components/forms/field";
+import { toast } from "sonner";
 import { FormAlert } from "@/components/forms/form-alert";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { useFormAction } from "@/components/forms/use-form-action";
@@ -69,6 +70,56 @@ export function SubscribeDialog({ planId, planName, price, defaults }: { planId:
               Os pagamentos são processados pelo Asaas. O OrçaFlow não recebe nem guarda dados de cartão.
             </p>
           </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * Upgrade com assinatura ativa: gera a cobrança da diferença proporcional e mostra o link para pagar.
+ * O plano novo só é liberado quando o Asaas confirma o pagamento.
+ */
+export function UpgradeDialog({ planId, planName, price, amount, until }: { planId: string; planName: string; price: string; amount: string; until: string | null }) {
+  const [open, setOpen] = useState(false);
+  const [pending, start] = useTransition();
+  const [invoiceUrl, setInvoiceUrl] = useState<string | null | undefined>(undefined);
+  const done = invoiceUrl !== undefined;
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button variant="outline" className="mt-5" />}>Mudar para {planName}</DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{done ? "Cobrança da diferença gerada" : `Mudar para o plano ${planName}?`}</DialogTitle>
+          <DialogDescription>
+            {done
+              ? `Pague por Pix, boleto ou cartão, na página segura do Asaas. O plano ${planName} é liberado assim que o pagamento for confirmado.`
+              : `Você paga agora ${amount}, a diferença proporcional${until ? ` até ${until}` : ""}. Depois, a mensalidade passa a ser ${price}. O plano ${planName} é liberado quando o pagamento for confirmado.`}
+          </DialogDescription>
+        </DialogHeader>
+        {done ? (
+          invoiceUrl ? (
+            <Button render={<a href={invoiceUrl} target="_blank" rel="noopener noreferrer" />} nativeButton={false}>
+              Abrir fatura para pagamento <ExternalLinkIcon />
+            </Button>
+          ) : (
+            <p className="text-sm text-muted-foreground">A fatura ainda está sendo gerada pelo Asaas. Em instantes ela aparece nesta página.</p>
+          )
+        ) : (
+          <Button
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                const r = await changePlan(planId);
+                if (r.ok) setInvoiceUrl(r.data?.invoiceUrl ?? null);
+                else toast.error(r.error);
+              })
+            }
+          >
+            {pending && <Loader2Icon className="animate-spin" />}
+            Gerar cobrança de {amount}
+          </Button>
         )}
       </DialogContent>
     </Dialog>

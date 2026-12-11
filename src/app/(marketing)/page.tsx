@@ -5,6 +5,7 @@ import { QuoteShowcase } from "@/components/marketing/quote-showcase";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { formatBRL } from "@/lib/money";
 import type { PlanLimits } from "@/modules/auth/session";
+import { asaasConfigured } from "@/modules/billing/asaas";
 
 export const revalidate = 3600;
 
@@ -123,7 +124,7 @@ export default async function LandingPage() {
                   l.quotes_per_month === null ? "Orçamentos ilimitados" : `Até ${l.quotes_per_month} orçamentos por mês`,
                   l.ai_requests_per_month ? `${l.ai_requests_per_month} gerações com IA por mês` : "Editor manual completo",
                   l.custom_branding ? "Sua marca no PDF e no link" : "PDF e link de aprovação",
-                  l.max_users && l.max_users > 1 ? `Até ${l.max_users} usuários com permissões` : l.reports ? "Relatórios" : "Painel de acompanhamento",
+                  l.max_users && l.max_users > 1 ? `Até ${l.max_users} usuários com permissões` : "Painel de acompanhamento",
                 ];
                 return (
                   <div key={p.id} className="flex flex-col rounded-xl border bg-card p-6">
@@ -148,7 +149,11 @@ export default async function LandingPage() {
                 );
               })}
             </div>
-            <p className="mt-6 text-sm text-muted-foreground">Os planos pagos estão em fase de lançamento; a cobrança online será habilitada em breve.</p>
+            <p className="mt-6 text-sm text-muted-foreground">
+              {asaasConfigured()
+                ? "Planos pagos com cobrança mensal por Pix, boleto ou cartão. Cancele quando quiser."
+                : "A contratação online dos planos pagos estará disponível em breve."}
+            </p>
           </div>
         </section>
       )}

@@ -76,7 +76,7 @@ Limites: cota mensal por plano (`consume_ai_request`) e rate limit por usuário.
 - Assinatura mensal com fatura (`billingType: UNDEFINED`: o cliente escolhe Pix, boleto ou cartão na página do Asaas; o OrçaFlow nunca vê dados de cartão). Código em `src/modules/billing/`.
 - `organizations.plan_id` é o **plano efetivo** (o que os limites usam). Só o servidor altera: webhook, troca de plano e o job diário `apply_billing_downgrades`.
 - Regras em `src/modules/billing/state.ts` (função pura, testada): pagamento confirmado ativa e estende o período **só se o valor pago cobrir `subscriptions.price_cents`** (abaixo disso, nada muda e o evento fica com `error` para conferência); atraso dá **7 dias de tolerância**; estorno rebaixa; cancelamento mantém até o fim do período o plano **pago** (`paid_plan_id`), não o recém-escolhido; cancelar uma assinatura nunca paga não muda o plano.
-- Trocar de plano (`changePlan`) vale na hora e não cobra diferença; com fatura em atraso, é recusado. Excluir a conta cancela a assinatura no Asaas antes de apagar a empresa.
+- Trocar de plano (`changePlan`): o **upgrade** com assinatura ativa gera uma cobrança avulsa no Asaas com a diferença proporcional aos dias que faltam no período (`src/modules/billing/upgrade.ts`, mínimo de R$ 5,00). A cobrança leva `externalReference = upgrade:<assinatura Asaas>:<plano>:<centavos>`; quando o webhook recebe a confirmação, a assinatura no Asaas passa ao preço novo e a empresa sobe de plano. Rebaixar, voltar ao plano já pago no período ou trocar antes do primeiro pagamento vale na hora. Com fatura em atraso, é recusado. Rebaixar ou cancelar apaga as cobranças de upgrade em aberto. Excluir a conta cancela a assinatura no Asaas antes de apagar a empresa.
 - Webhook `/api/webhooks/asaas`: compara o header `asaas-access-token` em tempo constante, grava o evento em `billing_events` (id único = idempotência) e aplica tudo numa transação (`apply_billing_state`). Erro de banco responde 500 para o Asaas tentar de novo.
 - Sem `ASAAS_API_KEY`, a contratação fica desligada (ou em modo de validação com `PLAN_SELF_SERVICE=true`, só para desenvolvimento).
 
@@ -85,6 +85,13 @@ Limites: cota mensal por plano (`consume_ai_request`) e rate limit por usuário.
 - Um usuário pertence a uma única empresa. Papéis: **dono** (plano, cobrança, exclusão da conta), **administrador** (empresa, marca, padrões, equipe, excluir orçamentos) e **membro** (orçamentos, clientes, catálogo).
 - Convite por link de 256 bits (banco guarda só o hash), válido por 7 dias e só para o e-mail convidado. Convites pendentes ocupam vaga; o limite vem de `plans.limits.max_users`.
 - Toda a lógica fica em RPCs `security definer` (`create_invitation`, `accept_invitation`, `team_members`, `update_member_role`, `remove_member`); remover alguém apaga também os avisos dele naquela empresa.
+
+## Avisos de erro (Sentry)
+
+- `src/instrumentation.ts` (servidor, `onRequestError`), `src/instrumentation-client.ts` (navegador) e `error.tsx`/`global-error.tsx` enviam erros ao Sentry. Configuração comum em `src/sentry.shared.ts`.
+- Só erros: sem rastreamento de desempenho nem replay, e `sendDefaultPii: false`.
+- O navegador envia para `/monitoring` no próprio site (a CSP só permite o próprio domínio); o servidor repassa ao Sentry (`serveTunnelIntegration`). O proxy ignora esse caminho.
+- Sem `NEXT_PUBLIC_SENTRY_DSN`, tudo fica desligado.
 
 ## Ambientes
 

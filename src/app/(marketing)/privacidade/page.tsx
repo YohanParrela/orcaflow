@@ -40,7 +40,7 @@ export default function PrivacyPage() {
 
       <h2>Compartilhamento</h2>
       <p>
-        Usamos provedores de infraestrutura (hospedagem, banco de dados, autenticação, IA, envio de e-mails e cobrança) que tratam dados em nosso nome. Não vendemos dados pessoais.
+        Usamos provedores de infraestrutura (hospedagem, banco de dados, autenticação, IA, envio de e-mails, cobrança e monitoramento de erros) que tratam dados em nosso nome. Não vendemos dados pessoais.
         Os avisos por e-mail (quando um cliente responde a um orçamento) são enviados pela Resend e contêm o nome do cliente, a mensagem dele e o título e o valor do orçamento;
         cada usuário pode desativá-los em Configurações → Conta.
         As assinaturas dos planos pagos são cobradas pelo Asaas, que recebe o nome ou razão social, o CPF ou CNPJ e o e-mail informados na contratação;
@@ -49,9 +49,15 @@ export default function PrivacyPage() {
         O link público de um orçamento mostra apenas o que está no orçamento; ele pode ser desativado a qualquer momento por você.
       </p>
 
+      <h2>Transferência internacional</h2>
+      <p>
+        A hospedagem do site, o banco de dados e a autenticação ficam em servidores nos Estados Unidos, e o provedor de IA pode processar os textos fora do Brasil. Relatórios técnicos de erro (sem IP, cookies ou senhas) são enviados ao Sentry, também fora do Brasil.
+        Essa transferência é feita para executar o contrato com você (LGPD, art. 33, IX), com provedores que adotam medidas de segurança como criptografia em trânsito e controle de acesso.
+      </p>
+
       <h2>Segurança</h2>
       <p>
-        Os dados de cada empresa são isolados no banco por regras de acesso por linha. Links públicos usam tokens aleatórios de 256 bits, armazenados apenas como hash.
+        Os dados de cada empresa são isolados no banco por regras de acesso por linha. Links públicos usam tokens aleatórios de 256 bits; o banco guarda o hash do token e uma cópia cifrada, que só o servidor consegue ler, para você copiar o link de novo.
         As comunicações são criptografadas (HTTPS).
       </p>
 

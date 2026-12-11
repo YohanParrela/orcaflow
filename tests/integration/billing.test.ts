@@ -124,6 +124,45 @@ describe("valor pago", () => {
   });
 });
 
+describe("upgrade pago pela diferença", () => {
+  it("só libera o Business quando a cobrança da diferença é paga, e uma vez só", async () => {
+    const d = await createUserWithOrg("Empresa Upgrade");
+    const dSub = `sub_${randomUUID().slice(0, 8)}`;
+    await admin.from("organizations").update({ plan_id: "pro" }).eq("id", d.orgId);
+    const { data: row, error } = await admin
+      .from("subscriptions")
+      .insert({
+        organization_id: d.orgId, plan_id: "pro", price_cents: 4900, paid_plan_id: "pro", status: "active",
+        current_period_end: "2099-01-01", asaas_customer_id: "cus_d", asaas_subscription_id: dSub,
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+    const orgPlan = async () => (await admin.from("organizations").select("plan_id").eq("id", d.orgId).single()).data!.plan_id;
+    const upgradeEvent = (event: string, value: number, id = `evt_${randomUUID()}`) => ({
+      id,
+      event,
+      payment: { id: "pay_up", subscription: null, externalReference: `upgrade:${dSub}:business:2581`, dueDate: "2026-12-11", value },
+    });
+
+    // cobrança criada e valor abaixo da diferença: nada muda
+    expect((await hook(upgradeEvent("PAYMENT_CREATED", 25.81))).status).toBe(200);
+    expect((await hook(upgradeEvent("PAYMENT_RECEIVED", 10))).status).toBe(200);
+    expect(await orgPlan()).toBe("pro");
+
+    // pago: sobe para o Business e a assinatura passa ao preço dele
+    expect((await hook(upgradeEvent("PAYMENT_CONFIRMED", 25.81))).status).toBe(200);
+    expect(await orgPlan()).toBe("business");
+    const after = (await admin.from("subscriptions").select("*").eq("id", row.id).single()).data!;
+    expect(after).toMatchObject({ plan_id: "business", price_cents: 12900, paid_plan_id: "business", status: "active", current_period_end: "2099-01-01" });
+
+    // RECEIVED do mesmo pagamento não gera outro aviso
+    await hook(upgradeEvent("PAYMENT_RECEIVED", 25.81));
+    const notices = (await admin.from("notifications").select("kind").eq("organization_id", d.orgId).eq("kind", "billing_paid")).data!;
+    expect(notices).toHaveLength(1);
+  });
+});
+
 describe("acesso aos dados de cobrança", () => {
   it("o dono lê a própria assinatura; outra empresa não", async () => {
     expect((await a.client.from("subscriptions").select("id").eq("organization_id", a.orgId)).data).toHaveLength(1);

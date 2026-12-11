@@ -2,7 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { serverEnv } from "@/lib/env.server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { applyToSubscription } from "@/modules/billing/apply";
+import { applyToSubscription, applyUpgradeToSubscription } from "@/modules/billing/apply";
+import { parseUpgradeRef } from "@/modules/billing/upgrade";
 
 /**
  * Webhook do Asaas. Autenticado pelo header `asaas-access-token` (token definido
@@ -20,6 +21,7 @@ const eventSchema = z.object({
       dueDate: z.string().optional(),
       invoiceUrl: z.string().nullish(),
       value: z.number().optional(),
+      externalReference: z.string().max(200).nullish(),
     })
     .passthrough()
     .nullish(),
@@ -59,6 +61,35 @@ export async function POST(req: Request) {
 
   const finish = (error: string | null) =>
     admin.from("billing_events").update({ processed_at: new Date().toISOString(), error }).eq("event_id", ev.id);
+
+  // Cobrança avulsa de upgrade (Pro → Business): libera o plano novo quando for paga.
+  const upgrade = ev.payment && !ev.payment.subscription ? parseUpgradeRef(ev.payment.externalReference) : null;
+  if (upgrade) {
+    const { data: row } = await admin.from("subscriptions").select("*").eq("asaas_subscription_id", upgrade.asaasSubscriptionId).maybeSingle();
+    if (!row) {
+      await finish("ignorado: upgrade de assinatura desconhecida");
+      return json({ ok: true, ignored: true });
+    }
+    if (ev.event === "PAYMENT_REFUNDED" || ev.event === "PAYMENT_CHARGEBACK_REQUESTED") {
+      await finish("estorno de cobrança de upgrade: conferir o plano manualmente");
+      return json({ ok: true });
+    }
+    if (ev.event !== "PAYMENT_CONFIRMED" && ev.event !== "PAYMENT_RECEIVED") {
+      await finish(null);
+      return json({ ok: true });
+    }
+    const value = ev.payment?.value;
+    const paidCents = typeof value === "number" && Number.isFinite(value) ? Math.round(value * 100) : null;
+    let outcome;
+    try {
+      outcome = await applyUpgradeToSubscription(row, upgrade, paidCents);
+    } catch (e) {
+      await admin.from("billing_events").update({ error: e instanceof Error ? e.message : String(e) }).eq("event_id", ev.id);
+      return json({ error: "apply_failed" }, 500);
+    }
+    await finish(outcome.kind === "error" ? outcome.reason : null);
+    return json({ ok: true, ...(outcome.kind === "error" ? { ignored: true } : {}) });
+  }
 
   const asaasSubscriptionId = ev.payment?.subscription ?? ev.subscription?.id ?? null;
   if (!asaasSubscriptionId) {

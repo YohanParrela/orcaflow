@@ -20,6 +20,7 @@ export type AsaasPayment = {
   paymentDate?: string | null;
   invoiceUrl?: string | null;
   billingType?: string;
+  externalReference?: string | null;
 };
 
 export type AsaasSubscription = { id: string; status: string; nextDueDate?: string };
@@ -59,6 +60,15 @@ export const asaas = {
     call<AsaasSubscription>("PUT", `/subscriptions/${id}`, { ...s, updatePendingPayments: true }),
 
   deleteSubscription: (id: string) => call<{ deleted: boolean }>("DELETE", `/subscriptions/${id}`),
+
+  /** Cobrança avulsa (o cliente escolhe Pix, boleto ou cartão na página do Asaas). */
+  createPayment: (p: { customer: string; value: number; dueDate: string; description: string; externalReference: string }) =>
+    call<AsaasPayment>("POST", "/payments", { ...p, billingType: "UNDEFINED" }),
+
+  deletePayment: (id: string) => call<{ deleted: boolean }>("DELETE", `/payments/${id}`),
+
+  listCustomerPayments: async (customer: string, status?: string) =>
+    (await call<{ data: AsaasPayment[] }>("GET", `/payments?customer=${encodeURIComponent(customer)}${status ? `&status=${status}` : ""}&limit=100`)).data ?? [],
 
   listSubscriptionPayments: async (id: string) =>
     (await call<{ data: AsaasPayment[] }>("GET", `/subscriptions/${id}/payments?limit=24`)).data ?? [],
