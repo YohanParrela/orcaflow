@@ -49,9 +49,15 @@ export default function PrivacyPage() {
         O link público de um orçamento mostra apenas o que está no orçamento; ele pode ser desativado a qualquer momento por você.
       </p>
 
+      <h2>Transferência internacional</h2>
+      <p>
+        A hospedagem do site, o banco de dados e a autenticação ficam em servidores nos Estados Unidos, e o provedor de IA pode processar os textos fora do Brasil.
+        Essa transferência é feita para executar o contrato com você (LGPD, art. 33, IX), com provedores que adotam medidas de segurança como criptografia em trânsito e controle de acesso.
+      </p>
+
       <h2>Segurança</h2>
       <p>
-        Os dados de cada empresa são isolados no banco por regras de acesso por linha. Links públicos usam tokens aleatórios de 256 bits, armazenados apenas como hash.
+        Os dados de cada empresa são isolados no banco por regras de acesso por linha. Links públicos usam tokens aleatórios de 256 bits; o banco guarda o hash do token e uma cópia cifrada, que só o servidor consegue ler, para você copiar o link de novo.
         As comunicações são criptografadas (HTTPS).
       </p>
 
