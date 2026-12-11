@@ -38,7 +38,8 @@
 | `RESEND_API_KEY`, `EMAIL_FROM` | opcional: avisos por e-mail quando o cliente responde (Resend, com domínio verificado) |
 | `ASAAS_API_KEY`, `ASAAS_ENV`, `ASAAS_WEBHOOK_TOKEN` | cobrança dos planos (ver seção 3) |
 | `PLAN_SELF_SERVICE` | `true` durante a validação (troca de plano sem cobrança) ou `false` |
-| `NEXT_PUBLIC_LEGAL_NAME`, `NEXT_PUBLIC_SUPPORT_EMAIL` | dados exibidos em Privacidade/Termos |
+| `NEXT_PUBLIC_LEGAL_NAME`, `NEXT_PUBLIC_SUPPORT_EMAIL` | dados exibidos em Privacidade/Termos (o e-mail também aparece no item Ajuda do app) |
+| `NEXT_PUBLIC_LEGAL_DOCUMENT`, `NEXT_PUBLIC_LEGAL_ADDRESS`, `NEXT_PUBLIC_LEGAL_FORUM` | CNPJ, endereço e comarca do foro exibidos nos Termos |
 
 3. Deploy. Depois, acesse `/cadastrar`, crie a conta e conclua o onboarding.
 
@@ -61,7 +62,7 @@ Regras: o plano é ativado na confirmação do pagamento; em atraso, os recursos
 
 - [ ] Domínio próprio com HTTPS e Site URL do Supabase atualizada
 - [ ] SMTP próprio configurado e e-mails em português
-- [ ] `NEXT_PUBLIC_LEGAL_NAME` e `NEXT_PUBLIC_SUPPORT_EMAIL` preenchidos (LGPD)
+- [ ] `NEXT_PUBLIC_LEGAL_NAME`, `NEXT_PUBLIC_SUPPORT_EMAIL`, `NEXT_PUBLIC_LEGAL_DOCUMENT`, `NEXT_PUBLIC_LEGAL_ADDRESS` e `NEXT_PUBLIC_LEGAL_FORUM` preenchidos (LGPD e Termos)
 - [ ] Limites de uso da conta de IA (DeepSeek/River) definidos no painel do provedor
 - [ ] Backups do banco (Supabase Pro faz backups diários)
 - [ ] `AI_PROVIDER` **não** definido em produção
