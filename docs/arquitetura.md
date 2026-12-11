@@ -86,6 +86,13 @@ Limites: cota mensal por plano (`consume_ai_request`) e rate limit por usuário.
 - Convite por link de 256 bits (banco guarda só o hash), válido por 7 dias e só para o e-mail convidado. Convites pendentes ocupam vaga; o limite vem de `plans.limits.max_users`.
 - Toda a lógica fica em RPCs `security definer` (`create_invitation`, `accept_invitation`, `team_members`, `update_member_role`, `remove_member`); remover alguém apaga também os avisos dele naquela empresa.
 
+## Avisos de erro (Sentry)
+
+- `src/instrumentation.ts` (servidor, `onRequestError`), `src/instrumentation-client.ts` (navegador) e `error.tsx`/`global-error.tsx` enviam erros ao Sentry. Configuração comum em `src/sentry.shared.ts`.
+- Só erros: sem rastreamento de desempenho nem replay, e `sendDefaultPii: false`.
+- O navegador envia para `/monitoring` no próprio site (a CSP só permite o próprio domínio); o servidor repassa ao Sentry (`serveTunnelIntegration`). O proxy ignora esse caminho.
+- Sem `NEXT_PUBLIC_SENTRY_DSN`, tudo fica desligado.
+
 ## Ambientes
 
 - **Local:** Supabase no Docker (`npm run db:start`) e IA simulada opcional (`AI_PROVIDER=mock`, ignorado em produção). Testes de integração e E2E sempre usam o banco local (`scripts/with-local-db.mjs`).
