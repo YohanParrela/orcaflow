@@ -66,7 +66,6 @@ export default async function PlanPage() {
               ["Editor manual, PDF e link de aprovação", true],
               [limitText(l.ai_requests_per_month, "gerações com IA") ?? "Geração com IA", l.ai_requests_per_month !== 0],
               ["Sua marca no PDF e na página do cliente", l.custom_branding],
-              ["Relatórios", l.reports],
               [l.max_users && l.max_users > 1 ? `Até ${l.max_users} usuários e permissões` : "Múltiplos usuários", (l.max_users ?? 0) > 1],
             ];
             let action: React.ReactNode = null;
