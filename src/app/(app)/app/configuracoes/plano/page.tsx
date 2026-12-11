@@ -11,7 +11,8 @@ import { asaasConfigured } from "@/modules/billing/asaas";
 import { listInvoices, type Invoice } from "@/modules/billing/actions";
 import { cn } from "@/lib/utils";
 import { SwitchPlanButton } from "./switch-plan-button";
-import { CancelSubscriptionButton, ChangePlanButton, SubscribeDialog } from "./billing-controls";
+import { upgradeChargeCents } from "@/modules/billing/upgrade";
+import { CancelSubscriptionButton, ChangePlanButton, SubscribeDialog, UpgradeDialog } from "./billing-controls";
 
 export const metadata: Metadata = { title: "Plano e uso" };
 
@@ -85,7 +86,18 @@ export default async function PlanPage() {
                   />
                 );
               } else if (liveSub.plan_id !== p.id) {
-                action = <ChangePlanButton planId={p.id} planName={p.name} price={price} />;
+                const isUpgrade = liveSub.status === "active" && p.price_cents > liveSub.price_cents && liveSub.paid_plan_id !== p.id;
+                action = isUpgrade ? (
+                  <UpgradeDialog
+                    planId={p.id}
+                    planName={p.name}
+                    price={price}
+                    amount={formatBRL(upgradeChargeCents(liveSub.price_cents, p.price_cents, liveSub.current_period_end, todayISO()))}
+                    until={liveSub.current_period_end ? formatDate(liveSub.current_period_end) : null}
+                  />
+                ) : (
+                  <ChangePlanButton planId={p.id} planName={p.name} price={price} />
+                );
               }
             }
             return (
@@ -129,7 +141,8 @@ type Sub = {
 
 function SubscriptionPanel({ sub, planName, invoices }: { sub: Sub; planName: string; invoices: Invoice[] }) {
   const today = todayISO();
-  const openInvoice = invoices.find((i) => i.status === "OVERDUE" || i.status === "PENDING")?.url ?? sub.last_invoice_url;
+  const openInvoice = invoices.find((i) => !i.upgrade && (i.status === "OVERDUE" || i.status === "PENDING"))?.url ?? sub.last_invoice_url;
+  const openUpgrade = sub.status === "active" ? invoices.find((i) => i.upgrade && i.status === "PENDING" && i.url) : undefined;
   const paidUntil = sub.current_period_end && sub.current_period_end >= today ? formatDate(sub.current_period_end) : null;
 
   let status: { text: string; tone: "ok" | "warn" | "muted" };
@@ -173,6 +186,11 @@ function SubscriptionPanel({ sub, planName, invoices }: { sub: Sub; planName: st
               Pagar fatura <ExternalLinkIcon />
             </Button>
           )}
+          {openUpgrade?.url && (
+            <Button render={<a href={openUpgrade.url} target="_blank" rel="noopener noreferrer" />} nativeButton={false}>
+              Pagar diferença do upgrade <ExternalLinkIcon />
+            </Button>
+          )}
           {sub.status !== "canceled" && <CancelSubscriptionButton until={paidUntil} />}
         </div>
       </div>
@@ -195,7 +213,10 @@ function SubscriptionPanel({ sub, planName, invoices }: { sub: Sub; planName: st
               {invoices.map((i) => (
                 <tr key={i.id}>
                   <td className="py-2 pr-4 tabular-nums">{formatDate(i.dueDate)}</td>
-                  <td className="py-2 pr-4 tabular-nums">{formatBRL(i.value)}</td>
+                  <td className="py-2 pr-4 tabular-nums">
+                    {formatBRL(i.value)}
+                    {i.upgrade && <span className="ml-1.5 text-xs text-muted-foreground">(diferença do upgrade)</span>}
+                  </td>
                   <td className="py-2 pr-4">
                     <span
                       className={cn(

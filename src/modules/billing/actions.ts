@@ -9,6 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { requireOrg, type OrgContext } from "@/modules/auth/session";
 import { asaas, asaasConfigured, AsaasError, paymentStatusLabel } from "./asaas";
 import { applyToSubscription } from "./apply";
+import { upgradeChargeCents, upgradeRef, upgradeRefPrefix } from "./upgrade";
 
 const paidPlan = z.enum(["pro", "business"]);
 
@@ -136,11 +137,30 @@ export async function startSubscription(_prev: ActionResult<{ invoiceUrl: string
   }
 }
 
-/** Troca entre Pro e Business. Vale na hora para assinaturas ativas; faturas em aberto são atualizadas. */
-export async function changePlan(planId: string): Promise<ActionResult> {
+/** Cobranças de upgrade ainda não pagas desta assinatura. */
+async function pendingUpgradePayments(customerId: string, asaasSubscriptionId: string) {
+  const payments = await asaas.listCustomerPayments(customerId, "PENDING");
+  return payments.filter((p) => p.externalReference?.startsWith(`upgrade:${asaasSubscriptionId}:`));
+}
+
+/** Cancela cobranças de upgrade em aberto (ao rebaixar ou cancelar). Falha aqui não bloqueia a ação. */
+async function cancelPendingUpgrades(customerId: string | null, asaasSubscriptionId: string) {
+  if (!customerId) return;
+  const open = await pendingUpgradePayments(customerId, asaasSubscriptionId).catch(() => []);
+  await Promise.all(open.map((p) => asaas.deletePayment(p.id).catch(() => undefined)));
+}
+
+/**
+ * Troca entre Pro e Business.
+ * - Upgrade com assinatura ativa: gera uma cobrança avulsa com a diferença proporcional aos dias
+ *   que faltam no período pago. O plano novo só é liberado quando ela é paga (webhook).
+ * - Rebaixar, voltar ao plano já pago no período ou trocar antes do primeiro pagamento: vale na hora,
+ *   e a fatura em aberto passa ao preço novo.
+ */
+export async function changePlan(planId: string): Promise<ActionResult<{ invoiceUrl: string | null }>> {
   if (!asaasConfigured()) return fail("A contratação online ainda não está disponível.");
   const ctx = await requireOwner();
-  if (!isCtx(ctx)) return ctx;
+  if (!isCtx(ctx)) return ctx as ActionResult<{ invoiceUrl: string | null }>;
   const parsed = paidPlan.safeParse(planId);
   if (!parsed.success) return fail("Plano inválido.");
 
@@ -161,7 +181,33 @@ export async function changePlan(planId: string): Promise<ActionResult> {
         return fail(`O plano ${plan.name} permite ${maxUsers} usuário${maxUsers > 1 ? "s" : ""}. Remova membros ou convites da equipe antes de trocar.`);
       }
     }
+
+    const isUpgrade = sub.status === "active" && plan.price_cents > sub.price_cents && sub.paid_plan_id !== parsed.data;
+    if (isUpgrade) {
+      if (!sub.asaas_customer_id) return fail("Não foi possível gerar a cobrança. Avise o suporte.");
+      const existing = (await pendingUpgradePayments(sub.asaas_customer_id, sub.asaas_subscription_id)).find((p) =>
+        p.externalReference?.startsWith(upgradeRefPrefix(sub.asaas_subscription_id!, parsed.data)),
+      );
+      if (existing) {
+        return { ok: true, data: { invoiceUrl: existing.invoiceUrl ?? null }, message: `Já existe uma cobrança da diferença para o ${plan.name}.` };
+      }
+      const cents = upgradeChargeCents(sub.price_cents, plan.price_cents, sub.current_period_end, todayISO());
+      const payment = await asaas.createPayment({
+        customer: sub.asaas_customer_id,
+        value: reais(cents),
+        dueDate: todayISO(),
+        description: `OrçaFlow — diferença para o plano ${plan.name} até ${sub.current_period_end ?? "o fim do período"}`,
+        externalReference: upgradeRef(sub.asaas_subscription_id, parsed.data, cents),
+      });
+      return {
+        ok: true,
+        data: { invoiceUrl: payment.invoiceUrl ?? null },
+        message: `Cobrança da diferença gerada. O plano ${plan.name} é liberado assim que o pagamento for confirmado.`,
+      };
+    }
+
     await asaas.updateSubscription(sub.asaas_subscription_id, { value: reais(plan.price_cents), description: describePlan(plan.name) });
+    await cancelPendingUpgrades(sub.asaas_customer_id, sub.asaas_subscription_id);
     // paid_plan_id não muda: se a renovação for cancelada antes de pagar o plano novo,
     // a empresa volta ao plano que pagou (ver state.ts, SUBSCRIPTION_DELETED).
     const { error: subErr } = await admin.from("subscriptions").update({ plan_id: parsed.data, price_cents: plan.price_cents }).eq("id", sub.id);
@@ -170,7 +216,7 @@ export async function changePlan(planId: string): Promise<ActionResult> {
       await admin.from("organizations").update({ plan_id: parsed.data }).eq("id", ctx.org.id);
     }
     revalidatePath("/app", "layout");
-    return { ok: true, message: `Plano alterado para ${plan.name}.` };
+    return { ok: true, data: { invoiceUrl: null }, message: `Plano alterado para ${plan.name}.` };
   } catch (e) {
     return fail(asaasMessage(e));
   }
@@ -186,6 +232,7 @@ export async function cancelSubscription(): Promise<ActionResult> {
   if (!sub?.asaas_subscription_id || sub.status === "canceled") return fail("Não há assinatura para cancelar.");
   try {
     await asaas.deleteSubscription(sub.asaas_subscription_id);
+    await cancelPendingUpgrades(sub.asaas_customer_id, sub.asaas_subscription_id);
     await applyToSubscription(sub, { id: "local-cancel", event: "SUBSCRIPTION_DELETED", subscription: { id: sub.asaas_subscription_id } });
     revalidatePath("/app", "layout");
     return {
@@ -197,19 +244,35 @@ export async function cancelSubscription(): Promise<ActionResult> {
   }
 }
 
-export type Invoice = { id: string; dueDate: string; value: number; status: string; label: string; tone: string; url: string | null };
+export type Invoice = { id: string; dueDate: string; value: number; status: string; label: string; tone: string; url: string | null; upgrade: boolean };
 
 /** Faturas da assinatura (as mais recentes primeiro). */
 export async function listInvoices(): Promise<Invoice[]> {
   if (!asaasConfigured()) return [];
   const ctx = await requireOrg();
   if (ctx.role !== "owner") return [];
-  const { data: sub } = await createAdminClient().from("subscriptions").select("asaas_subscription_id").eq("organization_id", ctx.org.id).maybeSingle();
+  const { data: sub } = await createAdminClient()
+    .from("subscriptions")
+    .select("asaas_subscription_id, asaas_customer_id")
+    .eq("organization_id", ctx.org.id)
+    .maybeSingle();
   if (!sub?.asaas_subscription_id) return [];
-  const payments = await asaas.listSubscriptionPayments(sub.asaas_subscription_id).catch(() => []);
-  return payments
-    .map((p) => ({ id: p.id, dueDate: p.dueDate, value: Math.round(p.value * 100), status: p.status, ...paymentStatusLabel(p.status), url: p.invoiceUrl ?? null }))
-    .sort((a, b) => b.dueDate.localeCompare(a.dueDate));
+  const subId = sub.asaas_subscription_id;
+  const [monthly, extra] = await Promise.all([
+    asaas.listSubscriptionPayments(subId).catch(() => []),
+    sub.asaas_customer_id ? asaas.listCustomerPayments(sub.asaas_customer_id).catch(() => []) : Promise.resolve([]),
+  ]);
+  const upgrades = extra.filter((p) => p.externalReference?.startsWith(`upgrade:${subId}:`));
+  const toInvoice = (upgrade: boolean) => (p: (typeof monthly)[number]): Invoice => ({
+    id: p.id,
+    dueDate: p.dueDate,
+    value: Math.round(p.value * 100),
+    status: p.status,
+    ...paymentStatusLabel(p.status),
+    url: p.invoiceUrl ?? null,
+    upgrade,
+  });
+  return [...monthly.map(toInvoice(false)), ...upgrades.map(toInvoice(true))].sort((a, b) => b.dueDate.localeCompare(a.dueDate));
 }
 
 /** Convites pendentes contam no limite de usuários. */

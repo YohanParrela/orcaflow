@@ -30,8 +30,9 @@ export default function TermsPage() {
       <p>Os limites de cada plano são exibidos em Configurações → Plano e uso.</p>
       <p>
         Os planos pagos são cobrados mensalmente pelo Asaas, por Pix, boleto ou cartão, com renovação automática. O plano é ativado quando o pagamento é
-        confirmado. Você pode trocar de plano ou cancelar a qualquer momento em Configurações → Plano e uso: após o cancelamento não há novas cobranças e
-        os recursos pagos continuam até o fim do período já pago.
+        confirmado. Você pode trocar de plano ou cancelar a qualquer momento em Configurações → Plano e uso. Ao mudar para um plano mais caro, você paga a
+        diferença proporcional aos dias que faltam no período já pago, e o novo plano é liberado quando esse pagamento é confirmado. Após o
+        cancelamento não há novas cobranças e os recursos pagos continuam até o fim do período já pago.
       </p>
       <p>
         Se uma mensalidade não for paga até o vencimento, os recursos do plano continuam por 7 dias; depois disso a empresa passa para o plano Gratuito.
