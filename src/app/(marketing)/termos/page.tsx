@@ -6,13 +6,14 @@ export const metadata: Metadata = { title: "Termos de uso" };
 
 export default function TermsPage() {
   const contact = site.supportEmail ? <a className="underline" href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> : "os canais de contato informados no site";
+  const byOperator = site.operator !== "OrçaFlow" ? ` (${site.operator})` : "";
   const identity = [site.operator, site.document && `CNPJ ${site.document}`, site.address].filter(Boolean).join(", ");
   return (
     <LegalPage title="Termos de uso">
-      <p>Última atualização: {site.updatedAt}. Ao criar uma conta no {site.operator}, você concorda com estes termos.</p>
+      <p>Última atualização: {site.updatedAt}. Ao criar uma conta no OrçaFlow, você concorda com estes termos.</p>
       <p>O serviço é oferecido por {identity}. Contato: {contact}.</p>
       <h2>O serviço</h2>
-      <p>O {site.operator} é uma ferramenta para criar, enviar e acompanhar orçamentos comerciais. Os orçamentos são de responsabilidade da empresa que os emite.</p>
+      <p>O OrçaFlow é uma ferramenta para criar, enviar e acompanhar orçamentos comerciais. Os orçamentos são de responsabilidade da empresa que os emite.</p>
       <h2>Inteligência artificial</h2>
       <p>
         Os rascunhos gerados por IA são sugestões. Valores, quantidades e condições devem ser conferidos por você antes de salvar e enviar.
@@ -59,7 +60,7 @@ export default function TermsPage() {
         infraestrutura, e não há garantia de funcionamento ininterrupto. Recomendamos exportar seus dados periodicamente.
       </p>
       <p>
-        Na extensão permitida pela lei, o {site.operator} não responde por lucros cessantes ou danos indiretos, nem pelo conteúdo, valores e
+        Na extensão permitida pela lei, o OrçaFlow{byOperator} não responde por lucros cessantes ou danos indiretos, nem pelo conteúdo, valores e
         condições dos orçamentos emitidos pelos usuários, e a responsabilidade total fica limitada ao valor pago pelo serviço nos 12 meses
         anteriores ao fato. Essa limitação não se aplica a danos causados por dolo ou culpa grave, nem afasta direitos do consumidor que a lei
         não permite limitar.

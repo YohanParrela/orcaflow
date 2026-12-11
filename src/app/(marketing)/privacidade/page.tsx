@@ -6,14 +6,15 @@ export const metadata: Metadata = { title: "Política de privacidade" };
 
 export default function PrivacyPage() {
   const contact = site.supportEmail ? <a className="underline" href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> : "os canais de contato informados no site";
+  const byOperator = site.operator !== "OrçaFlow" ? `, oferecido por ${site.operator},` : "";
   return (
     <LegalPage title="Política de privacidade">
-      <p>Última atualização: {site.updatedAt}. Esta política explica como o {site.operator} trata dados pessoais, em conformidade com a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+      <p>Última atualização: {site.updatedAt}. Esta política explica como o OrçaFlow trata dados pessoais, em conformidade com a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
 
       <h2>Papéis</h2>
       <p>
-        Para os dados da sua conta, o {site.operator} é <strong>controlador</strong>. Para os dados dos seus clientes que você cadastra nos orçamentos,
-        você (a empresa usuária) é o controlador e o {site.operator} atua como <strong>operador</strong>, tratando esses dados apenas para prestar o serviço.
+        Para os dados da sua conta, o OrçaFlow{byOperator} é <strong>controlador</strong>. Para os dados dos seus clientes que você cadastra nos orçamentos,
+        você (a empresa usuária) é o controlador e o OrçaFlow atua como <strong>operador</strong>, tratando esses dados apenas para prestar o serviço.
       </p>
 
       <h2>Dados que tratamos</h2>
