@@ -29,6 +29,8 @@ const env = {
   SUPABASE_SERVICE_ROLE_KEY: vars.SERVICE_ROLE_KEY,
   // cobrança nunca é testada contra o Asaas a partir daqui
   ASAAS_API_KEY: "",
+  // troca de plano sem cobrança (o E2E de equipe precisa); sem Asaas, é só local
+  PLAN_SELF_SERVICE: "true",
 };
 const [cmd, ...args] = process.argv.slice(2);
 if (!cmd) {

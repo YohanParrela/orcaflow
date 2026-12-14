@@ -69,11 +69,12 @@ begin
       raise exception 'NOT_FOUND' using errcode = 'P0002';
     end if;
     -- B3: um orçamento já enviado continua sendo daquele cliente (para outro, duplique).
-    -- Sem cliente cadastrado, vale o nome que foi enviado.
+    -- Sem cliente cadastrado, vale o nome que foi enviado (salvar sem nome não troca o destinatário).
     if v_cur.sent_at is not null and (
       v_client is distinct from v_cur.client_id
       or (v_cur.client_id is null
-          and lower(btrim(coalesce(p_data -> 'client_snapshot' ->> 'name', '')))
+          and btrim(coalesce(p_data -> 'client_snapshot' ->> 'name', '')) <> ''
+          and lower(btrim(p_data -> 'client_snapshot' ->> 'name'))
               is distinct from lower(btrim(coalesce(v_cur.client_snapshot ->> 'name', ''))))
     ) then
       raise exception 'CLIENT_LOCKED' using errcode = 'P0001';
