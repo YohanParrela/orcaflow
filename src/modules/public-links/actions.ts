@@ -6,8 +6,9 @@ import { after } from "next/server";
 import { emailQuoteResponse } from "@/modules/notifications/notify";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import { fail, friendlyDbError, type ActionResult } from "@/lib/errors";
-import { hashIp } from "./token";
+import { hashIp, hashToken } from "./token";
 import { TOKEN_RE } from "./queries";
 
 const respondSchema = z.object({
@@ -53,5 +54,19 @@ export async function respondToQuote(_prev: ActionResult | null, formData: FormD
 /** Registra a visualização. Chamado pelo navegador (não por robôs de pré-visualização de link). */
 export async function markViewed(token: string): Promise<void> {
   if (!TOKEN_RE.test(token)) return;
-  await createAdminClient().rpc("mark_public_quote_viewed", { p_token: token });
+  const admin = createAdminClient();
+  // Alguém da própria empresa abrindo o link não conta como visualização do cliente.
+  const { data: auth } = await (await createClient()).auth.getUser();
+  if (auth.user) {
+    const { data: link } = await admin.from("quote_public_links").select("organization_id").eq("token_hash", hashToken(token)).maybeSingle();
+    if (link) {
+      const { count } = await admin
+        .from("memberships")
+        .select("user_id", { count: "exact", head: true })
+        .eq("organization_id", link.organization_id)
+        .eq("user_id", auth.user.id);
+      if (count) return;
+    }
+  }
+  await admin.rpc("mark_public_quote_viewed", { p_token: token });
 }
