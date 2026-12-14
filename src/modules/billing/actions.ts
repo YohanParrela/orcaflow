@@ -6,6 +6,7 @@ import { fail, type ActionResult } from "@/lib/errors";
 import { serverEnv } from "@/lib/env.server";
 import { isValidCNPJ, isValidCPF, onlyDigits, todayISO } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 import { requireOrg, type OrgContext } from "@/modules/auth/session";
 import { asaas, asaasConfigured, AsaasError, paymentStatusLabel } from "./asaas";
 import { applyToSubscription } from "./apply";
@@ -83,6 +84,10 @@ export async function startSubscription(_prev: ActionResult<{ invoiceUrl: string
   if (!parsed.success) return fail("Confira os campos.", z.flattenError(parsed.error).fieldErrors);
   const { planId, name, document, email } = parsed.data;
 
+  // Duas abas ou clique duplo criariam duas assinaturas no Asaas: só uma tentativa a cada 30 s.
+  const { data: allowed } = await (await createClient()).rpc("check_rate_limit", { p_bucket: "subscribe", p_limit: 1, p_window_seconds: 30 });
+  if (!allowed) return fail("Aguarde alguns segundos antes de tentar de novo.");
+
   const admin = createAdminClient();
   const { data: existing } = await admin.from("subscriptions").select("*").eq("organization_id", ctx.org.id).maybeSingle();
   if (existing && existing.status !== "canceled") return fail("Sua empresa já tem uma assinatura. Use a opção de trocar de plano.");
@@ -95,7 +100,9 @@ export async function startSubscription(_prev: ActionResult<{ invoiceUrl: string
 
     // Reassinatura antes do fim de um período já pago: a próxima cobrança vence no fim dele.
     const today = todayISO();
-    const paidUntil = existing?.current_period_end && existing.current_period_end >= today ? existing.current_period_end : null;
+    // Sem paid_plan_id (estorno, chargeback) o período não foi pago: nada a aproveitar.
+    const paidUntil =
+      existing?.paid_plan_id && existing.current_period_end && existing.current_period_end >= today ? existing.current_period_end : null;
     const sub = await asaas.createSubscription({
       customer: customerId,
       value: reais(plan.price_cents),
@@ -111,7 +118,7 @@ export async function startSubscription(_prev: ActionResult<{ invoiceUrl: string
         status: paidUntil ? "active" : "pending",
         price_cents: plan.price_cents,
         // reassinatura dentro do período pago: continua valendo o plano que foi pago
-        paid_plan_id: paidUntil ? (existing?.paid_plan_id ?? null) : null,
+        paid_plan_id: paidUntil ? existing!.paid_plan_id : null,
         asaas_customer_id: customerId,
         asaas_subscription_id: sub.id,
         current_period_end: paidUntil,
@@ -212,7 +219,7 @@ export async function changePlan(planId: string): Promise<ActionResult<{ invoice
     // a empresa volta ao plano que pagou (ver state.ts, SUBSCRIPTION_DELETED).
     const { error: subErr } = await admin.from("subscriptions").update({ plan_id: parsed.data, price_cents: plan.price_cents }).eq("id", sub.id);
     if (subErr) return fail("Não foi possível registrar a troca. Tente de novo.");
-    if (sub.status === "active") {
+    if (sub.status === "active" && sub.paid_plan_id) {
       await admin.from("organizations").update({ plan_id: parsed.data }).eq("id", ctx.org.id);
     }
     revalidatePath("/app", "layout");

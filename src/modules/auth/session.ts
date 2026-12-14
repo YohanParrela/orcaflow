@@ -60,8 +60,22 @@ export async function requireOrg(): Promise<OrgContext> {
   await requireUser();
   const ctx = await getMembership();
   if (!ctx) redirect("/onboarding");
+  if (ctx.role !== "owner" && (await overUserLimit(ctx))) redirect("/sem-acesso");
   return ctx;
 }
+
+/**
+ * O plano caiu (cancelamento, estorno, atraso) e a equipe ficou maior que o limite:
+ * só o dono continua entrando até ele trocar de plano ou remover membros.
+ * shortcut: bloqueio só no app (telas e ações); o banco ainda aceita a sessão do membro. Levar ao RLS se aparecer abuso.
+ */
+const overUserLimit = cache(async (ctx: OrgContext) => {
+  const max = ctx.plan.limits.max_users;
+  if (max == null) return false;
+  const supabase = await createClient();
+  const { count } = await supabase.from("memberships").select("user_id", { count: "exact", head: true }).eq("organization_id", ctx.org.id);
+  return (count ?? 0) > max;
+});
 
 export function canManageOrg(role: MemberRole) {
   return role === "owner" || role === "admin";
