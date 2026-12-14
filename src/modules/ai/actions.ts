@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "@/lib/errors";
 import { sanitizeSearch } from "@/lib/search";
@@ -71,6 +72,8 @@ export async function generateQuoteDraft(text: string): Promise<ActionResult<Dra
       error: message.slice(0, 500),
       latency_ms: Date.now() - started,
     });
+    // a falha foi nossa ou do provedor: a geração não conta na cota do cliente
+    await createAdminClient().rpc("refund_ai_request", { p_org: ctx.org.id });
     if (e instanceof AiProviderError && e.status === 401) return fail("A chave da IA é inválida. Verifique a configuração do servidor.");
     if (e instanceof AiProviderError && e.status === 402) return fail("O saldo da conta de IA acabou. Verifique o painel do provedor de IA.");
     if (e instanceof Error && e.name === "TimeoutError") return fail("A IA demorou demais para responder. Tente novamente.");

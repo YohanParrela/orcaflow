@@ -14,7 +14,8 @@ import { setLogo, updateBrand } from "@/modules/orgs/actions";
 import { logoUrl } from "@/modules/orgs/logo";
 
 const MAX_BYTES = 2 * 1024 * 1024;
-const TYPES = ["image/png", "image/jpeg", "image/webp"];
+// sem WEBP: o gerador de PDF só lê PNG e JPG
+const TYPES = ["image/png", "image/jpeg"];
 const SWATCHES = ["#1F2A44", "#C2410C", "#0F766E", "#1D4ED8", "#7C3AED", "#B91C1C", "#15803D", "#A16207"];
 
 type Props = {
@@ -36,7 +37,7 @@ export function BrandForm({ orgId, orgName, logoPath, brandColor, customBranding
 
   function onFile(file: File | undefined) {
     if (!file) return;
-    if (!TYPES.includes(file.type)) return void toast.error("Use uma imagem PNG, JPG ou WEBP.");
+    if (!TYPES.includes(file.type)) return void toast.error("Use uma imagem PNG ou JPG.");
     if (file.size > MAX_BYTES) return void toast.error("A imagem precisa ter no máximo 2 MB.");
     startUpload(async () => {
       const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
@@ -88,7 +89,7 @@ export function BrandForm({ orgId, orgName, logoPath, brandColor, customBranding
                 </Button>
               )}
             </div>
-            <p className="text-xs text-muted-foreground">PNG, JPG ou WEBP, até 2 MB. Fundo transparente fica melhor.</p>
+            <p className="text-xs text-muted-foreground">PNG ou JPG, até 2 MB. Fundo transparente fica melhor.</p>
           </div>
           <input
             ref={fileRef}

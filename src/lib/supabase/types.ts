@@ -577,6 +577,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"refund_ai_request":
+{ Args: { "p_org": string }; Returns: undefined
+                           },
 "respond_public_quote":
 { Args: { "p_action": Database["public"]['Enums']["response_action"],"p_ip_hash"?: string,"p_message": string,"p_name": string,"p_token": string,"p_user_agent"?: string,"p_version": number }; Returns: Json
                            },
@@ -599,6 +602,9 @@ isOneToOne: false
                            },
 "team_seats_used":
 { Args: { "p_org": string }; Returns: number
+                           },
+"today_sp":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "update_member_role":
 { Args: { "p_role": Database["public"]['Enums']["member_role"],"p_user": string }; Returns: undefined

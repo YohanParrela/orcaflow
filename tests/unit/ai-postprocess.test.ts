@@ -31,6 +31,12 @@ describe("extractMoneyCandidates", () => {
     expect(s.has(80000)).toBe(true);
     expect(s.has(120000)).toBe(true);
   });
+
+  it("ignora prazos, medidas e parcelas, exceto depois de R$", () => {
+    const s = extractMoneyCandidates("prazo de 15 dias, portão de 4 metros, 3 m², em 10x, 2 peças, 5%. Valor R$ 80 m²");
+    for (const n of [15, 4, 3, 10, 2, 5]) expect(s.has(n * 100)).toBe(false);
+    expect(s.has(8000)).toBe(true);
+  });
 });
 
 describe("postprocessDraft", () => {

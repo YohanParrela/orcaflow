@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { sanitizeSearch } from "@/lib/search";
+import { rankCatalog, searchTerms } from "./rank";
 
 export const CATALOG_PAGE_SIZE = 30;
 
@@ -35,18 +36,16 @@ export async function listCategories(orgId: string) {
 /** Busca por similaridade usada pelo editor e pela IA (até `limit` itens ativos). */
 export async function searchCatalog(orgId: string, text: string, limit = 20) {
   const supabase = await createClient();
-  const terms = sanitizeSearch(text)
-    .toLowerCase()
-    .split(" ")
-    .filter((t) => t.length >= 3)
-    .slice(0, 12);
+  // termo a termo: sanitizeSearch corta em 80 caracteres e o texto da IA é longo
+  const terms = searchTerms(text.replace(/[,()*%\\:."']/g, " ")).map(sanitizeSearch).filter(Boolean);
   let query = supabase
     .from("catalog_items")
     .select("id, kind, name, description, unit, unit_price_cents")
     .eq("organization_id", orgId)
     .eq("is_active", true)
-    .limit(limit);
+    // candidatos de sobra; a ordem por relevância é feita aqui
+    .limit(terms.length ? 200 : limit);
   if (terms.length) query = query.or(terms.map((t) => `name.ilike.%${t}%,description.ilike.%${t}%`).join(","));
   const { data } = await query.order("name");
-  return data ?? [];
+  return rankCatalog(data ?? [], terms, limit);
 }

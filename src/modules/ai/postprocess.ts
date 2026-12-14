@@ -1,6 +1,10 @@
 import { centsToInput, formatQuantity, parseMoneyToCents, parsePercentToBps, parseQuantityToMilli } from "@/lib/money";
 import type { AiDraft, CatalogHint, DraftResult } from "./schema";
 
+/** Unidade logo depois do número: prazo, medida, parcelas, quantidade de peças ou percentual. */
+const NOT_MONEY_UNIT =
+  /^\s*(?:%|(?:dias?|mes(?:es)?|mês|semanas?|anos?|horas?|h|min(?:utos)?|metros?|m|m²|m2|m³|m3|cm|mm|km|kg|g|litros?|l|x|vezes|un|unid(?:ades?)?|p[çc]s?|pe[çc]as?)(?![a-zà-ú0-9²³]))/i;
+
 /**
  * Extrai do texto do usuário todos os valores que podem ser dinheiro, em centavos.
  * Reconhece "1200", "1.200,50", "R$ 800", "1,2 mil", "3 mil reais".
@@ -9,6 +13,9 @@ export function extractMoneyCandidates(text: string): Set<number> {
   const out = new Set<number>();
   const re = /(\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(mil\b|k\b)?/gi;
   for (const m of text.matchAll(re)) {
+    const end = m.index + m[0].length;
+    // "15 dias", "4 metros", "10x": não é preço (a não ser que venha depois de "R$")
+    if (!m[2] && NOT_MONEY_UNIT.test(text.slice(end)) && !/R\$\s*$/i.test(text.slice(0, m.index))) continue;
     const base = parseMoneyToCents(m[1]!.replace(/\s/g, "."));
     if (base === null) continue;
     out.add(m[2] ? base * 1000 : base);

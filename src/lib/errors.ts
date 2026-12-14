@@ -9,6 +9,7 @@ const DB_MESSAGES: Record<string, string> = {
   FORBIDDEN: "Você não tem permissão para esta ação.",
   NOT_FOUND: "Registro não encontrado.",
   SUBTOTAL_MISMATCH: "Os valores do orçamento não conferem. Recarregue a página e tente novamente.",
+  QUOTE_EXPIRED: "A validade deste orçamento já passou. Edite a data de validade antes de compartilhar.",
   QUOTE_WITHOUT_ITEMS: "Adicione pelo menos um item antes de compartilhar o orçamento.",
   RATE_LIMITED: "Muitas tentativas em pouco tempo. Aguarde alguns minutos.",
   INVALID_STATUS: "Este orçamento não pode mais receber respostas.",
