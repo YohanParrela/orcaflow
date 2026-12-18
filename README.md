@@ -1,5 +1,7 @@
 # OrçaFlow
 
+Acesse: [orcaflow-iota.vercel.app](https://orcaflow-iota.vercel.app)
+
 Plataforma SaaS para criar, enviar e acompanhar **orçamentos comerciais** com ajuda de inteligência artificial. Feita para pequenas empresas e profissionais autônomos — serralherias, vidraçarias, marcenarias, oficinas, construção e prestadores de serviço — que hoje orçam pelo WhatsApp, Word, Excel ou papel.
 
 > O usuário descreve o serviço do seu jeito (“Portão de correr de 4 metros, material 1200 reais, mão de obra 800, prazo de 15 dias”) e recebe um orçamento estruturado, editável e profissional. A IA **não inventa preços**: o que não foi informado fica pendente. **Todas as contas são feitas pelo sistema**, em centavos inteiros.
@@ -35,6 +37,10 @@ Plataforma SaaS para criar, enviar e acompanhar **orçamentos comerciais** com a
 - **Vitest** (unidade e integração com o banco) + **Playwright** (E2E)
 
 Detalhes de arquitetura, modelo de dados e segurança: [`docs/arquitetura.md`](docs/arquitetura.md).
+
+## Como construí
+
+Usei inteligência artificial na implementação do código. Fiquei responsável pela definição dos requisitos, pelos testes e pela publicação na Vercel.
 
 ## Rodando localmente
 
